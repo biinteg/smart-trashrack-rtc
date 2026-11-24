@@ -1,0 +1,67 @@
+import os
+from typing import List, Dict, Any
+import numpy as np
+
+class TrashDetector:
+    """Modul detektor sampah berbasis YOLO."""
+
+    def __init__(self, model_path: str = "models/weights/best.pt", conf_thresh: float = 0.45, iou_thresh: float = 0.5):
+        self.model_path = model_path
+        self.conf_thresh = conf_thresh
+        self.iou_thresh = iou_thresh
+        self.model = None
+        self._load_model()
+
+    def _load_model(self):
+        """Memuat model YOLO dari path."""
+        try:
+            from ultralytics import YOLO
+            if os.path.exists(self.model_path):
+                self.model = YOLO(self.model_path)
+            else:
+                print(f"[WARNING] Model di '{self.model_path}' tidak ditemukan. Menggunakan fallback 'yolov8n.pt'.")
+                self.model = YOLO("yolov8n.pt")
+        except ImportError:
+            raise ImportError("Library 'ultralytics' belum terinstall. Jalankan 'pip install ultralytics'.")
+        except Exception as e:
+            print(f"[ERROR] Gagal memuat model: {e}")
+            self.model = None
+
+    def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
+        """
+        Menjalankan inferensi pada frame gambar.
+        
+        Returns:
+            List dictionary berisi info deteksi:
+            [{"box": [x1, y1, x2, y2], "confidence": 0.85, "class_id": 0, "class_name": "trash"}, ...]
+        """
+        if self.model is None:
+            return []
+
+        results = self.model.predict(
+            source=frame,
+            conf=self.conf_thresh,
+            iou=self.iou_thresh,
+            verbose=False
+        )
+
+        detections = []
+        if len(results) > 0:
+            result = results[0]
+            boxes = result.boxes
+            names = result.names
+            
+            for box in boxes:
+                xyxy = box.xyxy[0].tolist()
+                conf = float(box.conf[0])
+                cls_id = int(box.cls[0])
+                cls_name = names.get(cls_id, str(cls_id))
+                
+                detections.append({
+                    "box": xyxy,
+                    "confidence": conf,
+                    "class_id": cls_id,
+                    "class_name": cls_name
+                })
+
+        return detections

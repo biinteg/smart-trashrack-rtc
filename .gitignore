@@ -1,0 +1,66 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments (Penting: jangan upload virtualenv ke Git)
+venv/
+env/
+ENV/
+.venv/
+env*/
+
+# Environment Variables & Secrets
+.env
+.streamlit/secrets.toml
+
+# Databases & Local Logs
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+*.log
+
+# AI Models & Large Weights (Simpan di Cloud Storage / Google Drive tim)
+models/weights/*.pt
+models/weights/*.onnx
+models/weights/*.engine
+!models/weights/.gitkeep
+
+# Dataset & Media Lapangan (Ukuran besar, jangan push ke Git)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini

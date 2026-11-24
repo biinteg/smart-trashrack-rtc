@@ -1,0 +1,38 @@
+app:
+  name: "Smart Trashrack RTC"
+  version: "1.0.0"
+
+detection:
+  model_path: "models/weights/best.pt"
+  confidence_threshold: 0.45
+  iou_threshold: 0.50
+  target_classes:
+    - "trash"
+    - "plastic_bottle"
+    - "debris"
+    - "wood"
+
+rack:
+  # Area Region of Interest (ROI) trash rack dalam persentase frame [x, y]
+  # Format normalisasi: [0.0 - 1.0] dari lebar dan tinggi frame
+  roi:
+    enabled: true
+    polygon:
+      - [0.1, 0.2]
+      - [0.9, 0.2]
+      - [0.9, 0.9]
+      - [0.1, 0.9]
+  # Ambang batas persentase tumpukan sampah untuk status
+  thresholds:
+    normal: 30.0   # 0% - 30% : NORMAL (Aman)
+    warning: 70.0  # 30% - 70% : PERINGATAN (Waspada)
+    critical: 70.0 # > 70% : BAHAYA (Harus Segera Dibersihkan)
+
+camera:
+  default_source: 0
+  fps_limit: 15
+  frame_width: 1280
+  frame_height: 720
+
+database:
+  path: "database/logs.db"

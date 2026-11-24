@@ -1,0 +1,2 @@
+# Folder untuk hasil output deteksi atau snapshot sementara
+# File di folder ini diabaikan oleh git (.gitignore)
