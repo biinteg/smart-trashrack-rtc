@@ -1,6 +1,14 @@
 # 🌊 Smart Trashrack RTC (Real-Time Monitoring)
 
-Sistem pemantauan cerdas berbasis Computer Vision (YOLO) dan antarmuka web Streamlit untuk mendeteksi serta menghitung persentase tumpukan sampah pada saringan air (*trash rack*) secara real-time.
+Sistem pemantauan cerdas berbasis Computer Vision (YOLO) untuk mendeteksi serta menghitung persentase tumpukan sampah pada saringan air (*trash rack*) secara real-time, siap dideploy ke **Vercel** maupun dijalankan secara lokal.
+
+---
+
+## ⚡ Deployment Cepat ke Vercel (1-Click)
+Aplikasi web ini telah dikonfigurasi dengan [`vercel.json`](vercel.json) dan direktori [`public/`](public/):
+1. Buka [vercel.com/new](https://vercel.com/new) dan hubungkan akun GitHub Anda.
+2. Impor repositori **`biinteg/smart-trashrack-rtc`**.
+3. Klik **Deploy**. Website akan langsung aktif dalam hitungan detik!
 
 ---
 
@@ -8,8 +16,16 @@ Sistem pemantauan cerdas berbasis Computer Vision (YOLO) dan antarmuka web Strea
 
 ```text
 smart-trashrack-rtc/
+├── public/                   # Frontend Web Modern untuk Vercel (HTML5, Tailwind, JS)
+│   ├── index.html            # Dashboard antarmuka Vercel
+│   ├── css/style.css
+│   └── js/app.js             # Deteksi AI simulasi, kanvas anotasi, & riwayat
+├── api/                      # Vercel Serverless Functions
+│   ├── detect.py
+│   └── logs.py
+├── vercel.json               # Konfigurasi routing & serverless Vercel
 ├── .streamlit/
-│   └── config.toml           # Pengaturan tema visual & server Streamlit
+│   └── config.toml           # Pengaturan tema visual & server Streamlit (lokal)
 ├── config/
 │   ├── config.yaml           # Parameter deteksi, ambang batas ROI rack, resolusi kamera
 │   └── settings.py           # Loader konfigurasi & variabel environment (.env)
@@ -43,7 +59,7 @@ smart-trashrack-rtc/
 │   └── test_detector.py
 ├── .env.example              # Template variabel rahasia / IP kamera
 ├── .gitignore                # Proteksi agar file besar, model .pt, & db tidak ter-push
-├── app.py                    # Entry point aplikasi dashboard web Streamlit
+├── app.py                    # Entry point aplikasi dashboard web Streamlit (opsi lokal)
 ├── detector.py               # Facade runner sistem deteksi AI
 ├── requirements.txt          # Daftar dependensi library Python
 └── README.md                 # Dokumentasi proyek & panduan tim
