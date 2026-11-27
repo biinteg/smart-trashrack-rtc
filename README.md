@@ -16,16 +16,11 @@ Aplikasi web ini telah dikonfigurasi dengan [`vercel.json`](vercel.json) dan dir
 
 ```text
 smart-trashrack-rtc/
-├── public/                   # Frontend Web Modern untuk Vercel (HTML5, Tailwind, JS)
-│   ├── index.html            # Dashboard antarmuka Vercel
-│   ├── css/style.css
-│   └── js/app.js             # Deteksi AI simulasi, kanvas anotasi, & riwayat
-├── api/                      # Vercel Serverless Functions
-│   ├── detect.py
-│   └── logs.py
-├── vercel.json               # Konfigurasi routing & serverless Vercel
-├── .streamlit/
-│   └── config.toml           # Pengaturan tema visual & server Streamlit (lokal)
+├── public/                   # Frontend Web Modern untuk Vercel (HTML5, Tailwind CSS, JS)
+│   ├── index.html            # Dashboard pemantauan pintu air
+│   ├── css/style.css         # Styling kustom & animasi
+│   └── js/app.js             # Simulasi deteksi AI, kanvas anotasi, & riwayat
+├── vercel.json               # Konfigurasi routing deployment Vercel
 ├── config/
 │   ├── config.yaml           # Parameter deteksi, ambang batas ROI rack, resolusi kamera
 │   └── settings.py           # Loader konfigurasi & variabel environment (.env)
@@ -48,18 +43,15 @@ smart-trashrack-rtc/
 │   ├── database/             # Modul interaksi database SQLite
 │   │   ├── __init__.py
 │   │   └── db_manager.py
-│   ├── utils/                # Fungsi pembantu (visualisasi, kamera RTSP/stream)
-│   │   ├── __init__.py
-│   │   ├── camera.py
-│   │   └── visualizer.py
-│   └── ui/                   # Komponen tampilan antarmuka Streamlit
+│   └── utils/                # Fungsi pembantu (visualisasi, kamera RTSP/stream)
 │       ├── __init__.py
-│       └── components.py
+│       ├── camera.py
+│       └── visualizer.py
 ├── tests/                    # Pengujian otomatis (Unit Tests)
 │   └── test_detector.py
 ├── .env.example              # Template variabel rahasia / IP kamera
 ├── .gitignore                # Proteksi agar file besar, model .pt, & db tidak ter-push
-├── streamlit_app.py          # Entry point aplikasi dashboard web Streamlit (opsi lokal)
+├── .vercelignore             # File yang diabaikan saat deployment Vercel
 ├── detector.py               # Facade runner sistem deteksi AI
 ├── requirements.txt          # Daftar dependensi library Python
 └── README.md                 # Dokumentasi proyek & panduan tim
@@ -72,7 +64,7 @@ smart-trashrack-rtc/
 | Peran Tim | Folder Kerja Utama | Tanggung Jawab |
 | :--- | :--- | :--- |
 | **AI / Computer Vision** | `src/detector/`, `models/` | Melatih model YOLO, fine-tuning bobot, mengunggah model ke Cloud Drive, serta kalibrasi rumus kalkulasi sampah. |
-| **Frontend / Streamlit** | `src/ui/`, `streamlit_app.py` | Mengembangkan tata letak dashboard, grafik statistik, metrik real-time, dan tampilan visual. |
+| **Frontend Web (Vercel)** | `public/` | Mengembangkan tata letak dashboard web, kanvas deteksi, metrik real-time, dan tampilan visual. |
 | **Backend & Database** | `src/database/`, `database/` | Mengelola skema SQL, logging performa deteksi, serta optimasi query riwayat. |
 | **IoT / Kamera / Stream** | `src/utils/camera.py`, `config/` | Integrasi RTSP kamera lapangan, optimasi bitrate video, dan penyesuaian Region of Interest (ROI). |
 
@@ -117,11 +109,13 @@ cp .env.example .env
 - Simpan file tersebut di `models/weights/best.pt`.
 - *(Jika file belum tersedia, sistem otomatis menggunakan `yolov8n.pt` sebagai fallback)*.
 
-### 6. Jalankan Aplikasi
-```bash
-streamlit run streamlit_app.py
-```
-Akses dashboard di browser melalui `http://localhost:8501`.
+### 6. Menjalankan Dashboard Web
+- **Di Vercel (Produksi / Cloud)**: Buka tautan URL deployment Vercel Anda (misal: `https://smart-trashrack-rtc-umber.vercel.app`).
+- **Secara Lokal**: Cukup buka berkas [`public/index.html`](public/index.html) langsung di browser Anda, atau jalankan web server lokal:
+  ```bash
+  python -m http.server 3000 --directory public
+  ```
+  Lalu buka `http://localhost:3000`.
 
 ---
 
@@ -139,6 +133,6 @@ pytest tests/
 2. **Jangan Commit File Database (`database/*.db`)**:  
    Setiap anggota tim akan membuat database lokal otomatis dari `database/schema.sql`.
 3. **Gunakan Fitur Branching**:  
-   - `feature/ai-detector` untuk pengerjaan modul deteksi.
-   - `feature/ui-dashboard` untuk pengembangan tampilan Streamlit.
+   - `feature/ai-detector` untuk pengerjaan modul deteksi AI.
+   - `feature/ui-dashboard` untuk pengembangan antarmuka web.
    - `feature/rtsp-camera` untuk koneksi stream kamera.

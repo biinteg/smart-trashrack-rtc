@@ -34,7 +34,6 @@ env*/
 
 # Environment Variables & Secrets
 .env
-.streamlit/secrets.toml
 
 # Databases & Local Logs
 database/*.db

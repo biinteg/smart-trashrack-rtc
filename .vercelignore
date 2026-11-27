@@ -1,6 +1,5 @@
 # Abaikan file Python & AI dari proses build Vercel
 requirements.txt
-streamlit_app.py
 detector.py
 config/
 data/

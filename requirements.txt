@@ -1,6 +1,3 @@
-# Framework Dashboard Web
-streamlit>=1.32.0
-
 # Pengolahan Citra & Manipulasi Data
 Pillow>=10.0.0
 numpy>=1.24.0
@@ -10,6 +7,6 @@ pandas>=2.0.0
 pyyaml>=6.0.1
 python-dotenv>=1.0.1
 
-# (Opsional) Computer Vision & AI Real
+# Computer Vision & Model AI YOLO
 opencv-python-headless>=4.8.0
 ultralytics>=8.1.0
