@@ -1,14 +1,28 @@
 # 🌊 Smart Trashrack RTC (Real-Time Monitoring)
+### Implementasi Algoritma YOLO pada ESP32-CAM untuk Deteksi dan Klasifikasi Sampah Sungai secara Real-Time
 
-Sistem pemantauan cerdas berbasis Computer Vision (YOLO) untuk mendeteksi serta menghitung persentase tumpukan sampah pada saringan air (*trash rack*) secara real-time, siap dideploy ke **Vercel** maupun dijalankan secara lokal.
+Sistem cerdas pemantauan tumpukan sampah sungai pada saringan pintu air (*trash rack*) berbasis **Computer Vision (YOLO)** dan sensor visual **ESP32-CAM (OV2640)**. Dilengkapi antarmuka web modern yang dideploy di **Vercel** (`https://smart-trashrack-rtc-umber.vercel.app`).
 
 ---
 
-## ⚡ Deployment Cepat ke Vercel (1-Click)
-Aplikasi web ini telah dikonfigurasi dengan [`vercel.json`](vercel.json) dan direktori [`public/`](public/):
-1. Buka [vercel.com/new](https://vercel.com/new) dan hubungkan akun GitHub Anda.
-2. Impor repositori **`biinteg/smart-trashrack-rtc`**.
-3. Klik **Deploy**. Website akan langsung aktif dalam hitungan detik!
+## 🎯 6 Kelas Sampah yang Dideteksi (Tabel 2.2 Proposal)
+
+| No | Kelas | Kategori | Ciri Visual / Contoh |
+|:---|:---|:---|:---|
+| 1 | `botol_plastik` | Anorganik | Botol air mineral, botol minuman, silinder, memantulkan cahaya |
+| 2 | `kantong_plastik` | Anorganik | Kantong kresek, plastik pembungkus, bentuk lembaran tak beraturan |
+| 3 | `styrofoam` | Anorganik | Wadah makanan, potongan gabus putih, mengapung tinggi di air |
+| 4 | `kaleng_logam` | Anorganik | Kaleng minuman, kaleng makanan, silinder logam mengilap |
+| 5 | `sampah_organik` | Organik | Daun, ranting, batang tanaman, eceng gondok |
+| 6 | `kemasan_sachet` | Anorganik | Bungkus mie instan, sachet kopi, sampo, warna mencolok |
+
+**Target Performa Model**: $\text{mAP@0.5} \ge 80\% - 90\%$ dengan kecepatan inferensi $\ge 5 \text{ FPS}$.
+
+---
+
+## ⚡ Deployment Web Vercel
+Aplikasi web pemantau saringan pintu air telah aktif dan dapat diakses publik:
+👉 **[smart-trashrack-rtc-umber.vercel.app](https://smart-trashrack-rtc-umber.vercel.app)**
 
 ---
 
@@ -16,24 +30,27 @@ Aplikasi web ini telah dikonfigurasi dengan [`vercel.json`](vercel.json) dan dir
 
 ```text
 smart-trashrack-rtc/
-├── public/                   # Frontend Web Modern untuk Vercel (HTML5, Tailwind CSS, JS)
-│   ├── index.html            # Dashboard pemantauan pintu air
+├── public/                   # Frontend Web Modern Vercel (HTML5, Tailwind CSS, JS)
+│   ├── index.html            # Dashboard pemantauan saringan pintu air & 6 kelas sampah
 │   ├── css/style.css         # Styling kustom & animasi
-│   └── js/app.js             # Simulasi deteksi AI, kanvas anotasi, & riwayat
+│   └── js/app.js             # Simulasi deteksi 6 kelas, kanvas anotasi, & riwayat
 ├── vercel.json               # Konfigurasi routing deployment Vercel
 ├── config/
-│   ├── config.yaml           # Parameter deteksi, ambang batas ROI rack, resolusi kamera
+│   ├── config.yaml           # Pengaturan 6 kelas, IP ESP32-CAM, ambang batas ROI rack
 │   └── settings.py           # Loader konfigurasi & variabel environment (.env)
 ├── data/
-│   ├── raw/                  # Foto mentah sampah lapangan (.gitignored, ukuran besar)
-│   ├── samples/              # 1-2 sampel foto kecil untuk testing tim (bisa di-commit)
+│   ├── raw/                  # Foto mentah hasil akuisisi ESP32-CAM (.gitignored)
+│   ├── samples/              # 1-2 sampel foto kecil untuk testing awal tim
 │   └── processed/            # Hasil anotasi/snapshot deteksi (.gitignored)
 ├── database/
 │   ├── schema.sql            # Skema tabel SQLite (detection_logs)
-│   └── logs.db               # Database SQLite lokal (.gitignored agar tidak konflik)
+│   └── logs.db               # Database SQLite lokal (.gitignored)
 ├── models/
 │   ├── weights/              # File bobot model YOLO (*.pt) (.gitignored)
 │   └── model_info.md         # Catatan versi model, mAP, & tautan unduh Cloud Drive
+├── scripts/                  # Skrip utilitas riset & otomasi
+│   ├── collect_dataset.py    # Skrip pengambilan citra otomatis dari ESP32-CAM (Kode 3.1)
+│   └── train_yolo.py         # Skrip pelatihan transfer learning YOLO di Colab/GPU (Kode 3.2)
 ├── src/                      # Source code modular
 │   ├── __init__.py
 │   ├── detector/             # Modul inferensi YOLO & kalkulasi persentase sampah
@@ -43,96 +60,41 @@ smart-trashrack-rtc/
 │   ├── database/             # Modul interaksi database SQLite
 │   │   ├── __init__.py
 │   │   └── db_manager.py
-│   └── utils/                # Fungsi pembantu (visualisasi, kamera RTSP/stream)
+│   └── utils/                # Fungsi pembantu (visualisasi, handler kamera ESP32-CAM)
 │       ├── __init__.py
 │       ├── camera.py
 │       └── visualizer.py
 ├── tests/                    # Pengujian otomatis (Unit Tests)
 │   └── test_detector.py
-├── .env.example              # Template variabel rahasia / IP kamera
-├── .gitignore                # Proteksi agar file besar, model .pt, & db tidak ter-push
-├── .vercelignore             # File yang diabaikan saat deployment Vercel
-├── detector.py               # Facade runner sistem deteksi AI
+├── .env.example              # Template variabel rahasia / IP ESP32-CAM
+├── .gitignore                # Proteksi berkas besar (*.pt, *.db, dataset)
+├── .vercelignore             # Berkas yang diabaikan saat deployment Vercel
+├── detector.py               # Facade runner sistem deteksi 6 kelas AI
 ├── requirements.txt          # Daftar dependensi library Python
 └── README.md                 # Dokumentasi proyek & panduan tim
 ```
 
 ---
 
-## 👥 Pembagian Tugas & Fokus Kerja Tim
-
-| Peran Tim | Folder Kerja Utama | Tanggung Jawab |
-| :--- | :--- | :--- |
-| **AI / Computer Vision** | `src/detector/`, `models/` | Melatih model YOLO, fine-tuning bobot, mengunggah model ke Cloud Drive, serta kalibrasi rumus kalkulasi sampah. |
-| **Frontend Web (Vercel)** | `public/` | Mengembangkan tata letak dashboard web, kanvas deteksi, metrik real-time, dan tampilan visual. |
-| **Backend & Database** | `src/database/`, `database/` | Mengelola skema SQL, logging performa deteksi, serta optimasi query riwayat. |
-| **IoT / Kamera / Stream** | `src/utils/camera.py`, `config/` | Integrasi RTSP kamera lapangan, optimasi bitrate video, dan penyesuaian Region of Interest (ROI). |
+## 📸 Pengumpulan Dataset dari ESP32-CAM (Kode 3.1)
+Jalankan skrip ini untuk mengoleksi foto lapangan secara otomatis dari ESP32-CAM ke folder `data/raw/`:
+```bash
+python scripts/collect_dataset.py --ip 192.168.1.50 --interval 3
+```
 
 ---
 
-## 🚀 Panduan Memulai (Setup Langkah demi Langkah)
-
-### 1. Clone Repository & Masuk ke Folder
+## 🚀 Pelatihan Model YOLO (Transfer Learning - Kode 3.2)
+Gunakan skrip ini di Google Colab (GPU T4) atau server lokal ber-GPU:
 ```bash
-git clone <URL_REPOSITORY_TIM>
-cd smart-trashrack-rtc
+python scripts/train_yolo.py --data data/data.yaml --model yolo26n.pt --epochs 150 --batch 16
 ```
-
-### 2. Buat & Aktifkan Virtual Environment (Python 3.10+)
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# Linux / macOS
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Instal Dependensi
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Setup File Environment
-Salin template `.env.example` menjadi `.env`:
-```bash
-# Windows
-copy .env.example .env
-
-# Linux / macOS
-cp .env.example .env
-```
-
-### 5. Letakkan Bobot Model AI (`.pt`)
-- Unduh bobot model dari link yang tertera di [`models/model_info.md`](models/model_info.md).
-- Simpan file tersebut di `models/weights/best.pt`.
-- *(Jika file belum tersedia, sistem otomatis menggunakan `yolov8n.pt` sebagai fallback)*.
-
-### 6. Menjalankan Dashboard Web
-- **Di Vercel (Produksi / Cloud)**: Buka tautan URL deployment Vercel Anda (misal: `https://smart-trashrack-rtc-umber.vercel.app`).
-- **Secara Lokal**: Cukup buka berkas [`public/index.html`](public/index.html) langsung di browser Anda, atau jalankan web server lokal:
-  ```bash
-  python -m http.server 3000 --directory public
-  ```
-  Lalu buka `http://localhost:3000`.
+Hasil pelatihan (bobot terbaik) otomatis disimpan di `models/weights/best_sampah.pt`.
 
 ---
 
 ## 🧪 Menjalankan Unit Test
-Pastikan logika detektor dan kalkulator berjalan dengan baik:
+Pastikan logika detektor dan kalkulator 6 kelas berjalan dengan baik:
 ```bash
 pytest tests/
 ```
-
----
-
-## 🛡️ Aturan Kolaborasi Git (Git Hygiene)
-1. **Jangan Commit Bobot Model (`*.pt`) & File Dataset Besar (`data/raw/`)**:  
-   Gunakan Google Drive / OneDrive tim untuk berbagi dataset dan model. File-file ini sudah masuk ke `.gitignore`.
-2. **Jangan Commit File Database (`database/*.db`)**:  
-   Setiap anggota tim akan membuat database lokal otomatis dari `database/schema.sql`.
-3. **Gunakan Fitur Branching**:  
-   - `feature/ai-detector` untuk pengerjaan modul deteksi AI.
-   - `feature/ui-dashboard` untuk pengembangan antarmuka web.
-   - `feature/rtsp-camera` untuk koneksi stream kamera.

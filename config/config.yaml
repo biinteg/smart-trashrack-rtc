@@ -1,20 +1,51 @@
 app:
   name: "Smart Trashrack RTC"
-  version: "1.0.0"
+  version: "2.0.0"
+  description: "Sistem Deteksi dan Klasifikasi Sampah Sungai secara Real-Time Berbasis YOLO & ESP32-CAM"
 
+# 6 Kelas Sampah Resmi sesuai Proposal Penelitian (Tabel 2.2)
 detection:
-  model_path: "models/weights/best.pt"
-  confidence_threshold: 0.45
+  model_path: "models/weights/best_sampah.pt"
+  fallback_model: "yolov8n.pt"
+  confidence_threshold: 0.40
   iou_threshold: 0.50
-  target_classes:
-    - "trash"
-    - "plastic_bottle"
-    - "debris"
-    - "wood"
+  imgsz: 640
+  classes:
+    - id: 0
+      name: "botol_plastik"
+      category: "anorganik"
+      color: "#3b82f6" # Biru
+    - id: 1
+      name: "kantong_plastik"
+      category: "anorganik"
+      color: "#ec4899" # Pink
+    - id: 2
+      name: "styrofoam"
+      category: "anorganik"
+      color: "#f97316" # Oranye
+    - id: 3
+      name: "kaleng_logam"
+      category: "anorganik"
+      color: "#a855f7" # Ungu
+    - id: 4
+      name: "sampah_organik"
+      category: "organik"
+      color: "#10b981" # Hijau
+    - id: 5
+      name: "kemasan_sachet"
+      category: "anorganik"
+      color: "#ef4444" # Merah
 
+# Konfigurasi Hardware ESP32-CAM (AI-Thinker OV2640)
+esp32_cam:
+  ip_address: "192.168.1.50"
+  stream_url: "http://192.168.1.50:81/stream"
+  capture_url: "http://192.168.1.50/capture"
+  reconnect_delay_sec: 1.0
+  resolution: "640x480" # VGA (sesuai rekomendasi Bab 3.4 proposal)
+
+# Parameter Trash Rack & Ambang Batas Pintu Air
 rack:
-  # Area Region of Interest (ROI) trash rack dalam persentase frame [x, y]
-  # Format normalisasi: [0.0 - 1.0] dari lebar dan tinggi frame
   roi:
     enabled: true
     polygon:
@@ -22,17 +53,10 @@ rack:
       - [0.9, 0.2]
       - [0.9, 0.9]
       - [0.1, 0.9]
-  # Ambang batas persentase tumpukan sampah untuk status
   thresholds:
-    normal: 30.0   # 0% - 30% : NORMAL (Aman)
-    warning: 70.0  # 30% - 70% : PERINGATAN (Waspada)
-    critical: 70.0 # > 70% : BAHAYA (Harus Segera Dibersihkan)
-
-camera:
-  default_source: 0
-  fps_limit: 15
-  frame_width: 1280
-  frame_height: 720
+    normal: 30.0   # 0% - 29.9% : NORMAL (Aliran Bersih)
+    warning: 70.0  # 30% - 69.9% : WASPADA (Sampah Menumpuk)
+    critical: 70.0 # >= 70% : BAHAYA (Kritis, Pembersihan Segera)
 
 database:
   path: "database/logs.db"

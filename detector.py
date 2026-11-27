@@ -1,37 +1,38 @@
 """
-detector.py - Skrip simulasi pemrosesan AI untuk deteksi sampah pada Trash Rack.
-Menyimulasikan deteksi sampah Organik & Anorganik beserta estimasi persentase luas tutupannya.
+detector.py - Skrip pemrosesan AI untuk deteksi & klasifikasi sampah sungai pada Trash Rack.
+Sesuai Tabel 2.2 Proposal Penelitian:
+6 Kelas: botol_plastik, kantong_plastik, styrofoam, kaleng_logam, sampah_organik, kemasan_sachet
 """
 
 import random
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+PROPOSAL_CLASSES = [
+    {"name": "botol_plastik", "category": "anorganik", "color_box": (59, 130, 246, 255), "color_fill": (59, 130, 246, 60)},
+    {"name": "kantong_plastik", "category": "anorganik", "color_box": (236, 72, 153, 255), "color_fill": (236, 72, 153, 60)},
+    {"name": "styrofoam", "category": "anorganik", "color_box": (249, 115, 22, 255), "color_fill": (249, 115, 22, 60)},
+    {"name": "kaleng_logam", "category": "anorganik", "color_box": (168, 85, 247, 255), "color_fill": (168, 85, 247, 60)},
+    {"name": "sampah_organik", "category": "organik", "color_box": (16, 185, 129, 255), "color_fill": (16, 185, 129, 60)},
+    {"name": "kemasan_sachet", "category": "anorganik", "color_box": (239, 68, 68, 255), "color_fill": (239, 68, 68, 60)},
+]
 
 def simulate_detection(image_input, seed: int = None) -> Dict[str, Any]:
     """
-    Fungsi dummy untuk menyimulasikan deteksi sampah Organik & Anorganik.
+    Fungsi simulasi deteksi 6 kelas sampah sungai berbasis YOLO.
     
     Args:
         image_input: PIL.Image atau numpy.ndarray
         seed: Optional integer untuk reproduktibilitas
         
     Returns:
-        dict berisi:
-            - 'annotated_image': PIL.Image dengan anotasi bounding box & label
-            - 'organic_percentage': float (persentase tutupan sampah organik)
-            - 'inorganic_percentage': float (persentase tutupan sampah anorganik)
-            - 'total_percentage': float (total tutupan sampah)
-            - 'organic_count': int (jumlah objek sampah organik)
-            - 'inorganic_count': int (jumlah objek sampah anorganik)
-            - 'status': str ('NORMAL', 'WASPADA', 'BAHAYA')
-            - 'detections': List[dict] rincian bounding box dan confidence
+        dict berisi hasil anotasi citra, persentase tutupan, status, dan hitungan per kelas.
     """
     if seed is not None:
         random.seed(seed)
         np.random.seed(seed)
 
-    # Konversi input ke PIL Image
     if isinstance(image_input, np.ndarray):
         pil_img = Image.fromarray(image_input).convert("RGB")
     elif isinstance(image_input, Image.Image):
@@ -40,105 +41,62 @@ def simulate_detection(image_input, seed: int = None) -> Dict[str, Any]:
         raise ValueError("image_input harus berupa PIL.Image atau numpy.ndarray")
 
     width, height = pil_img.size
-    total_area = float(width * height)
-
-    # Buat salinan gambar untuk dianotasi
     annotated_img = pil_img.copy()
     draw = ImageDraw.Draw(annotated_img, "RGBA")
 
-    # Kategori simulasi sampah
-    organic_labels = ["Organik: Ranting Kayu", "Organik: Dedaunan", "Organik: Eceng Gondok", "Organik: Limbah Batang"]
-    inorganic_labels = ["Anorganik: Botol Plastik", "Anorganik: Kantong Kresek", "Anorganik: Cup Plastik", "Anorganik: Styrofoam", "Anorganik: Kaleng"]
-
-    # Tentukan jumlah objek dummy secara acak
-    num_organic = random.randint(2, 6)
-    num_inorganic = random.randint(2, 7)
+    rack_ymin = int(height * 0.15)
+    rack_ymax = int(height * 0.88)
+    rack_xmin = int(width * 0.08)
+    rack_xmax = int(width * 0.92)
 
     detections: List[Dict[str, Any]] = []
+    class_counts = {cls["name"]: 0 for cls in PROPOSAL_CLASSES}
     organic_area_acc = 0.0
     inorganic_area_acc = 0.0
 
-    # Skema warna (RGBA):
-    # Organik: Hijau Emerald
-    color_organic_outline = (46, 204, 113, 255)
-    color_organic_fill = (46, 204, 113, 60)
-    # Anorganik: Oranye / Merah Coral
-    color_inorganic_outline = (231, 76, 60, 255)
-    color_inorganic_fill = (231, 76, 60, 60)
+    num_objects = random.randint(4, 9)
 
-    # Zona umum sampah menumpuk di trash rack (bagian tengah ke bawah frame)
-    rack_ymin = int(height * 0.20)
-    rack_ymax = int(height * 0.90)
-    rack_xmin = int(width * 0.05)
-    rack_xmax = int(width * 0.95)
+    for _ in range(num_objects):
+        cls = random.choice(PROPOSAL_CLASSES)
+        class_counts[cls["name"]] += 1
 
-    # 1. Simulasikan Sampah Organik
-    for _ in range(num_organic):
-        bw = random.randint(int(width * 0.08), int(width * 0.25))
-        bh = random.randint(int(height * 0.08), int(height * 0.22))
+        bw = random.randint(int(width * 0.08), int(width * 0.22))
+        bh = random.randint(int(height * 0.07), int(height * 0.20))
         x1 = random.randint(rack_xmin, max(rack_xmin + 1, rack_xmax - bw))
         y1 = random.randint(rack_ymin, max(rack_ymin + 1, rack_ymax - bh))
         x2 = min(width - 2, x1 + bw)
         y2 = min(height - 2, y1 + bh)
 
-        conf = round(random.uniform(0.78, 0.97), 2)
-        label_text = f"{random.choice(organic_labels)} ({int(conf * 100)}%)"
+        conf = round(random.uniform(0.80, 0.98), 2)
+        label_text = f"{cls['name']} {int(conf * 100)}%"
 
         # Gambar box dan fill
-        draw.rectangle([x1, y1, x2, y2], fill=color_organic_fill, outline=color_organic_outline, width=3)
+        draw.rectangle([x1, y1, x2, y2], fill=cls["color_fill"], outline=cls["color_box"], width=3)
         # Background teks label
-        draw.rectangle([x1, max(0, y1 - 20), x1 + len(label_text) * 8 + 10, y1], fill=(39, 174, 96, 230))
-        draw.text((x1 + 4, max(2, y1 - 18)), label_text, fill=(255, 255, 255, 255))
+        draw.rectangle([x1, max(0, y1 - 20), x1 + len(label_text) * 7 + 10, y1], fill=cls["color_box"])
+        draw.text((x1 + 4, max(2, y1 - 16)), label_text, fill=(255, 255, 255, 255))
 
         area = (x2 - x1) * (y2 - y1)
-        organic_area_acc += area
+        if cls["category"] == "organik":
+            organic_area_acc += area
+        else:
+            inorganic_area_acc += area
+
         detections.append({
-            "category": "Organik",
-            "label": label_text,
+            "class": cls["name"],
+            "category": cls["category"],
             "confidence": conf,
             "bbox": [x1, y1, x2, y2]
         })
 
-    # 2. Simulasikan Sampah Anorganik
-    for _ in range(num_inorganic):
-        bw = random.randint(int(width * 0.06), int(width * 0.22))
-        bh = random.randint(int(height * 0.06), int(height * 0.20))
-        x1 = random.randint(rack_xmin, max(rack_xmin + 1, rack_xmax - bw))
-        y1 = random.randint(rack_ymin, max(rack_ymin + 1, rack_ymax - bh))
-        x2 = min(width - 2, x1 + bw)
-        y2 = min(height - 2, y1 + bh)
-
-        conf = round(random.uniform(0.80, 0.99), 2)
-        label_text = f"{random.choice(inorganic_labels)} ({int(conf * 100)}%)"
-
-        # Gambar box dan fill
-        draw.rectangle([x1, y1, x2, y2], fill=color_inorganic_fill, outline=color_inorganic_outline, width=3)
-        # Background teks label
-        draw.rectangle([x1, max(0, y1 - 20), x1 + len(label_text) * 8 + 10, y1], fill=(192, 57, 43, 230))
-        draw.text((x1 + 4, max(2, y1 - 18)), label_text, fill=(255, 255, 255, 255))
-
-        area = (x2 - x1) * (y2 - y1)
-        inorganic_area_acc += area
-        detections.append({
-            "category": "Anorganik",
-            "label": label_text,
-            "confidence": conf,
-            "bbox": [x1, y1, x2, y2]
-        })
-
-    # Area acuan Trash Rack (estimasi 75% dari luas total frame)
-    effective_rack_area = total_area * 0.75
-
-    # Hitung persentase tutupan
+    effective_rack_area = (rack_xmax - rackXmin if 'rackXmin' in locals() else (rack_xmax - rack_xmin)) * (rack_ymax - rack_ymin)
     raw_org_pct = (organic_area_acc / effective_rack_area) * 100.0
     raw_inorg_pct = (inorganic_area_acc / effective_rack_area) * 100.0
 
-    # Normalisasi agar realistis (total max 98%)
-    organic_percentage = round(min(55.0, raw_org_pct), 1)
+    organic_percentage = round(min(50.0, raw_org_pct), 1)
     inorganic_percentage = round(min(55.0, raw_inorg_pct), 1)
     total_percentage = round(min(98.0, organic_percentage + inorganic_percentage), 1)
 
-    # Tentukan Status Pintu Air
     if total_percentage < 30.0:
         status = "NORMAL"
     elif total_percentage < 70.0:
@@ -151,18 +109,21 @@ def simulate_detection(image_input, seed: int = None) -> Dict[str, Any]:
         "organic_percentage": organic_percentage,
         "inorganic_percentage": inorganic_percentage,
         "total_percentage": total_percentage,
-        "organic_count": num_organic,
-        "inorganic_count": num_inorganic,
+        "organic_count": class_counts["sampah_organik"],
+        "inorganic_count": num_objects - class_counts["sampah_organik"],
+        "class_counts": class_counts,
         "status": status,
         "detections": detections
     }
 
 if __name__ == "__main__":
-    # Test simulasi sederhana
-    dummy_canvas = Image.new("RGB", (640, 480), color=(100, 140, 170))
-    result = simulate_detection(dummy_canvas)
-    print("=== Hasil Deteksi Dummy ===")
-    print(f"Organik: {result['organic_percentage']}% ({result['organic_count']} objek)")
-    print(f"Anorganik: {result['inorganic_percentage']}% ({result['inorganic_count']} objek)")
-    print(f"Total Tutupan: {result['total_percentage']}%")
-    print(f"Status: {result['status']}")
+    canvas = Image.new("RGB", (640, 480), color=(30, 40, 50))
+    res = simulate_detection(canvas, seed=42)
+    print("=== Deteksi 6 Kelas Sampah Sungai (Tabel 2.2 Proposal) ===")
+    print(f"Status           : {res['status']}")
+    print(f"Total Tutupan    : {res['total_percentage']}%")
+    print(f"Tutupan Organik  : {res['organic_percentage']}% ({res['organic_count']} objek)")
+    print(f"Tutupan Anorganik: {res['inorganic_percentage']}% ({res['inorganic_count']} objek)")
+    print("Rincian per kelas:")
+    for k, v in res["class_counts"].items():
+        print(f" - {k}: {v} objek")

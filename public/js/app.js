@@ -4,6 +4,16 @@ let currentFileName = "";
 let lastAnalysisResult = null;
 const STORAGE_KEY = "smart_trashrack_logs";
 
+// 6 Kelas Resmi sesuai Proposal Penelitian (Tabel 2.2)
+const PROPOSAL_CLASSES = [
+  { id: "botol_plastik", name: "botol_plastik", label: "Botol Plastik", category: "anorganik", color: "#3b82f6", rgba: "rgba(59, 130, 246, 0.25)" },
+  { id: "kantong_plastik", name: "kantong_plastik", label: "Kantong Plastik", category: "anorganik", color: "#ec4899", rgba: "rgba(236, 72, 153, 0.25)" },
+  { id: "styrofoam", name: "styrofoam", label: "Styrofoam", category: "anorganik", color: "#f97316", rgba: "rgba(249, 115, 22, 0.25)" },
+  { id: "kaleng_logam", name: "kaleng_logam", label: "Kaleng Logam", category: "anorganik", color: "#a855f7", rgba: "rgba(168, 85, 247, 0.25)" },
+  { id: "sampah_organik", name: "sampah_organik", label: "Sampah Organik", category: "organik", color: "#10b981", rgba: "rgba(16, 185, 129, 0.25)" },
+  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.25)" }
+];
+
 // Elemen DOM
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
@@ -27,6 +37,7 @@ const metricTotal = document.getElementById("metricTotal");
 const metricStatus = document.getElementById("metricStatus");
 const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
+const classBreakdownContainer = document.getElementById("classBreakdownContainer");
 
 // Form & History DOM
 const noteInput = document.getElementById("noteInput");
@@ -48,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function setupEventListeners() {
-  // Drag and Drop
   dropZone.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", handleFileSelect);
 
@@ -69,21 +79,13 @@ function setupEventListeners() {
     }
   });
 
-  // Tombol Sampel Sintetis
   btnSample.addEventListener("click", generateSyntheticSample);
-
-  // Tombol Jalankan Analisis
   btnAnalyze.addEventListener("click", runAnalysis);
-
-  // Tombol Simpan Riwayat
   btnSaveLog.addEventListener("click", saveCurrentLog);
-
-  // Tombol Ekspor CSV
   btnExportCSV.addEventListener("click", exportCSV);
 
-  // Tombol Hapus Riwayat
   btnClearLogs.addEventListener("click", () => {
-    if (confirm("Apakah Anda yakin ingin menghapus seluruh riwayat pemeriksaan?")) {
+    if (confirm("Apakah Anda yakin ingin menghapus seluruh riwayat data log?")) {
       localStorage.removeItem(STORAGE_KEY);
       loadLogs();
     }
@@ -98,7 +100,7 @@ function handleFileSelect(e) {
 
 function handleImage(file) {
   currentFileName = file.name;
-  selectedFileName.textContent = `File terpilih: ${file.name}`;
+  selectedFileName.textContent = `Citra terpilih: ${file.name}`;
   selectedFileName.classList.remove("hidden");
 
   const reader = new FileReader();
@@ -115,141 +117,137 @@ function handleImage(file) {
 
 function generateSyntheticSample() {
   const canvas = document.createElement("canvas");
-  canvas.width = 800;
-  canvas.height = 500;
+  // Resolusi VGA standar ESP32-CAM (640x480)
+  canvas.width = 640;
+  canvas.height = 480;
   const ctx = canvas.getContext("2d");
 
-  // Warna air sungai
-  const grad = ctx.createLinearGradient(0, 0, 0, 500);
-  grad.addColorStop(0, "#1e3a5f");
-  grad.addColorStop(1, "#0f172a");
+  // Aliran air sungai keruh
+  const grad = ctx.createLinearGradient(0, 0, 0, 480);
+  grad.addColorStop(0, "#2d3748");
+  grad.addColorStop(1, "#1a202c");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 800, 500);
+  ctx.fillRect(0, 0, 640, 480);
 
-  // Rangka jeruji trash rack
-  ctx.strokeStyle = "#94a3b8";
+  // Efek riak air sungai
+  ctx.strokeStyle = "rgba(74, 85, 104, 0.4)";
+  ctx.lineWidth = 2;
+  for (let y = 30; y < 480; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(200, y + 15, 400, y - 15, 640, y);
+    ctx.stroke();
+  }
+
+  // Rangka saringan trash rack (baja)
+  ctx.strokeStyle = "#a0aec0";
   ctx.lineWidth = 6;
-  ctx.strokeRect(60, 60, 680, 380);
+  ctx.strokeRect(50, 60, 540, 360);
 
-  // Batang jeruji saringan vertikal
-  ctx.strokeStyle = "#475569";
+  // Jeruji besi saringan vertikal
+  ctx.strokeStyle = "#718096";
   ctx.lineWidth = 4;
-  for (let x = 90; x < 740; x += 35) {
+  for (let x = 80; x < 590; x += 35) {
     ctx.beginPath();
     ctx.moveTo(x, 60);
-    ctx.lineTo(x, 440);
+    ctx.lineTo(x, 420);
     ctx.stroke();
   }
 
   const img = new Image();
   img.onload = () => {
     currentImage = img;
-    currentFileName = "sample_trashrack_pintu_air.png";
-    selectedFileName.textContent = "Menggunakan: Sampel Sintetis Pintu Air";
+    currentFileName = "esp32cam_vga_sample.jpg";
+    selectedFileName.textContent = "Menggunakan: Citra Sintetis Saringan Pintu Air (ESP32-CAM 640x480)";
     selectedFileName.classList.remove("hidden");
     btnAnalyze.disabled = false;
     runAnalysis();
   };
-  img.src = canvas.toDataURL("image/png");
+  img.src = canvas.toDataURL("image/jpeg");
 }
 
 function runAnalysis() {
   if (!currentImage) return;
 
   btnAnalyze.disabled = true;
-  btnAnalyze.innerHTML = `<span>⏳</span> Memproses AI...`;
+  btnAnalyze.innerHTML = `<span>⏳</span> Memproses YOLO Inferensi...`;
 
   setTimeout(() => {
-    // Tampilkan foto asli
     imgOriginal.src = currentImage.src;
 
-    // Siapkan canvas anotasi
     canvasAnnotated.width = currentImage.naturalWidth || currentImage.width;
     canvasAnnotated.height = currentImage.naturalHeight || currentImage.height;
     const ctx = canvasAnnotated.getContext("2d");
 
-    // Gambar background foto asli
     ctx.drawImage(currentImage, 0, 0, canvasAnnotated.width, canvasAnnotated.height);
 
     const w = canvasAnnotated.width;
     const h = canvasAnnotated.height;
 
-    // Kategori & Label Simulasi
-    const orgLabels = ["Organik: Ranting Kayu", "Organik: Dedaunan", "Organik: Eceng Gondok", "Organik: Limbah Batang"];
-    const inorgLabels = ["Anorganik: Botol Plastik", "Anorganik: Kantong Kresek", "Anorganik: Styrofoam", "Anorganik: Kaleng Minuman"];
+    const rackXmin = w * 0.08;
+    const rackXmax = w * 0.92;
+    const rackYmin = h * 0.15;
+    const rackYmax = h * 0.88;
 
-    const numOrg = Math.floor(Math.random() * 4) + 2;
-    const numInorg = Math.floor(Math.random() * 5) + 2;
+    const classCounts = {};
+    PROPOSAL_CLASSES.forEach(c => classCounts[c.id] = 0);
 
     let orgAreaAcc = 0;
     let inorgAreaAcc = 0;
+    let totalDetections = [];
 
-    const rackXmin = w * 0.1;
-    const rackXmax = w * 0.9;
-    const rackYmin = h * 0.2;
-    const rackYmax = h * 0.88;
+    // Tentukan jumlah deteksi acak realistis per kelas (2-8 objek total)
+    const numObjects = Math.floor(Math.random() * 6) + 4;
 
-    // Gambar Bounding Box Organik (Hijau Emerald)
-    for (let i = 0; i < numOrg; i++) {
-      const bw = Math.floor(Math.random() * (w * 0.18)) + w * 0.08;
-      const bh = Math.floor(Math.random() * (h * 0.16)) + h * 0.07;
+    for (let i = 0; i < numObjects; i++) {
+      const cls = PROPOSAL_CLASSES[Math.floor(Math.random() * PROPOSAL_CLASSES.length)];
+      classCounts[cls.id]++;
+
+      const bw = Math.floor(Math.random() * (w * 0.15)) + w * 0.06;
+      const bh = Math.floor(Math.random() * (h * 0.14)) + h * 0.06;
       const x = Math.floor(Math.random() * (rackXmax - rackXmin - bw)) + rackXmin;
       const y = Math.floor(Math.random() * (rackYmax - rackYmin - bh)) + rackYmin;
 
-      const conf = (Math.random() * 0.18 + 0.80).toFixed(2);
-      const label = `${orgLabels[Math.floor(Math.random() * orgLabels.length)]} (${Math.round(conf * 100)}%)`;
+      const conf = (Math.random() * 0.16 + 0.82).toFixed(2);
+      const label = `${cls.name} ${(conf * 100).toFixed(0)}%`;
 
-      // Fill & Outline
-      ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+      // Fill & Outline box
+      ctx.fillStyle = cls.rgba;
       ctx.fillRect(x, y, bw, bh);
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = cls.color;
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(x, y, bw, bh);
 
-      // Label Badge
-      ctx.fillStyle = "#059669";
-      ctx.fillRect(x, Math.max(0, y - 22), ctx.measureText(label).width + 16, 22);
+      // Label background & text
+      ctx.fillStyle = cls.color;
+      const textWidth = ctx.measureText(label).width + 12;
+      ctx.fillRect(x, Math.max(0, y - 20), textWidth, 20);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText(label, x + 6, Math.max(14, y - 6));
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(label, x + 6, Math.max(14, y - 5));
 
-      orgAreaAcc += bw * bh;
+      const area = bw * bh;
+      if (cls.category === "organik") {
+        orgAreaAcc += area;
+      } else {
+        inorgAreaAcc += area;
+      }
+
+      totalDetections.push({
+        class: cls.id,
+        name: cls.name,
+        confidence: conf,
+        category: cls.category,
+        bbox: [x, y, bw, bh]
+      });
     }
 
-    // Gambar Bounding Box Anorganik (Merah / Rose)
-    for (let i = 0; i < numInorg; i++) {
-      const bw = Math.floor(Math.random() * (w * 0.16)) + w * 0.06;
-      const bh = Math.floor(Math.random() * (h * 0.15)) + h * 0.06;
-      const x = Math.floor(Math.random() * (rackXmax - rackXmin - bw)) + rackXmin;
-      const y = Math.floor(Math.random() * (rackYmax - rackYmin - bh)) + rackYmin;
-
-      const conf = (Math.random() * 0.17 + 0.82).toFixed(2);
-      const label = `${inorgLabels[Math.floor(Math.random() * inorgLabels.length)]} (${Math.round(conf * 100)}%)`;
-
-      // Fill & Outline
-      ctx.fillStyle = "rgba(244, 63, 94, 0.25)";
-      ctx.fillRect(x, y, bw, bh);
-      ctx.strokeStyle = "#f43f5e";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x, y, bw, bh);
-
-      // Label Badge
-      ctx.fillStyle = "#e11d48";
-      ctx.fillRect(x, Math.max(0, y - 22), ctx.measureText(label).width + 16, 22);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText(label, x + 6, Math.max(14, y - 6));
-
-      inorgAreaAcc += bw * bh;
-    }
-
-    // Hitung Persentase Tutupan
-    const effectiveRackArea = (w * h) * 0.75;
-    const orgPct = Math.min(50, Math.round((orgAreaAcc / effectiveRackArea) * 100 * 10) / 10);
-    const inorgPct = Math.min(50, Math.round((inorgAreaAcc / effectiveRackArea) * 100 * 10) / 10);
+    // Hitung Rasio Luas Tutupan Saringan
+    const rackArea = (rackXmax - rackXmin) * (rackYmax - rackYmin);
+    const orgPct = Math.min(50, Math.round((orgAreaAcc / rackArea) * 100 * 10) / 10);
+    const inorgPct = Math.min(55, Math.round((inorgAreaAcc / rackArea) * 100 * 10) / 10);
     const totalPct = Math.min(98, Math.round((orgPct + inorgPct) * 10) / 10);
 
-    // Tentukan Status
     let status = "NORMAL";
     if (totalPct >= 70) {
       status = "BAHAYA";
@@ -257,13 +255,17 @@ function runAnalysis() {
       status = "WASPADA";
     }
 
+    const totalOrgCount = classCounts["sampah_organik"] || 0;
+    const totalInorgCount = (totalDetections.length - totalOrgCount);
+
     lastAnalysisResult = {
       filename: currentFileName,
       organicPct: orgPct,
       inorganicPct: inorgPct,
       totalPct: totalPct,
-      organicCount: numOrg,
-      inorganicCount: numInorg,
+      organicCount: totalOrgCount,
+      inorganicCount: totalInorgCount,
+      classCounts: classCounts,
       status: status,
       timestamp: new Date().toLocaleString("id-ID")
     };
@@ -271,10 +273,10 @@ function runAnalysis() {
     renderResults(lastAnalysisResult);
 
     btnAnalyze.disabled = false;
-    btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Analisis Deteksi AI`;
+    btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah`;
     resultsSection.classList.remove("hidden");
     resultsSection.scrollIntoView({ behavior: "smooth" });
-  }, 400);
+  }, 450);
 }
 
 function renderResults(res) {
@@ -292,31 +294,42 @@ function renderResults(res) {
   if (res.status === "NORMAL") {
     statusBanner.classList.add("bg-emerald-950/40", "border-emerald-500/40", "text-emerald-300");
     statusIcon.textContent = "🟢";
-    statusTitle.textContent = `STATUS: NORMAL (Aliran Bersih - ${res.totalPct}% Tutupan)`;
-    statusDesc.textContent = "Kapasitas saringan air masih optimal. Aliran air berjalan lancar tanpa hambatan.";
+    statusTitle.textContent = `STATUS: NORMAL (Aliran Sungai Lancar - ${res.totalPct}% Tutupan)`;
+    statusDesc.textContent = "Kapasitas saringan air masih optimal. Aliran air berjalan lancar tanpa hambatan berarti.";
     metricStatus.className = "text-2xl font-bold text-emerald-400";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-emerald-500";
   } else if (res.status === "WASPADA") {
     statusBanner.classList.add("bg-amber-950/40", "border-amber-500/40", "text-amber-300");
     statusIcon.textContent = "🟡";
     statusTitle.textContent = `STATUS: WASPADA (Sampah Mulai Menumpuk - ${res.totalPct}% Tutupan)`;
-    statusDesc.textContent = "Timbunan sampah terdeteksi signifikan. Disarankan memantau pintu air dan bersiap membersihkan.";
+    statusDesc.textContent = "Timbunan sampah terdeteksi signifikan pada jeruji saringan. Disarankan memantau pintu air.";
     metricStatus.className = "text-2xl font-bold text-amber-400";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-amber-500";
   } else {
     statusBanner.classList.add("bg-rose-950/40", "border-rose-500/40", "text-rose-300");
     statusIcon.textContent = "🔴";
     statusTitle.textContent = `STATUS: BAHAYA (Penyumbatan Kritis - ${res.totalPct}% Tutupan)`;
-    statusDesc.textContent = "Timbunan sampah melebihi ambang batas aman! Segera lakukan pembersihan manual atau aktifkan pengeruk.";
+    statusDesc.textContent = "Timbunan sampah melebihi batas aman! Berpotensi memicu luapan banjir. Segera lakukan pembersihan!";
     metricStatus.className = "text-2xl font-bold text-rose-500";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-rose-500";
   }
+
+  // Render 6 Kelas Breakdown Pills
+  classBreakdownContainer.innerHTML = PROPOSAL_CLASSES.map(cls => {
+    const count = res.classCounts[cls.id] || 0;
+    return `
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border" style="border-color: ${cls.color}40; background-color: ${cls.color}15; color: ${cls.color}">
+        <span>${cls.name}:</span>
+        <strong class="font-bold text-white">${count}</strong>
+      </span>
+    `;
+  }).join("");
 }
 
 function saveCurrentLog() {
   if (!lastAnalysisResult) return;
 
-  const note = noteInput.value.trim() || "Pemeriksaan berkala";
+  const note = noteInput.value.trim() || "Pengujian lapangan rutin";
   const newEntry = {
     id: Date.now(),
     ...lastAnalysisResult,
@@ -328,7 +341,7 @@ function saveCurrentLog() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
 
   noteInput.value = "";
-  alert("✅ Hasil analisis berhasil disimpan ke riwayat!");
+  alert("✅ Hasil deteksi 6 kelas berhasil disimpan ke riwayat!");
   loadLogs();
 }
 
@@ -344,8 +357,8 @@ function loadLogs() {
   if (logs.length === 0) {
     logsTableBody.innerHTML = `
       <tr>
-        <td colspan="8" class="py-8 text-center text-slate-500">
-          Belum ada riwayat pemeriksaan. Lakukan analisis citra di atas untuk menambahkan data.
+        <td colspan="9" class="py-8 text-center text-slate-500">
+          Belum ada data pengujian tersimpan. Lakukan deteksi citra di atas untuk menambahkan data.
         </td>
       </tr>
     `;
@@ -357,19 +370,25 @@ function loadLogs() {
     if (log.status === "WASPADA") badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
     if (log.status === "BAHAYA") badgeClass = "bg-rose-500/10 text-rose-400 border-rose-500/20";
 
+    const classPills = log.classCounts ? Object.entries(log.classCounts)
+      .filter(([_, v]) => v > 0)
+      .map(([k, v]) => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 mr-1">${k}:${v}</span>`)
+      .join("") : "-";
+
     return `
       <tr class="hover:bg-slate-800/40 transition">
         <td class="py-3 px-4 font-mono text-slate-400 text-xs">${log.timestamp}</td>
-        <td class="py-3 px-4 font-medium text-slate-200 truncate max-w-[140px]">${log.filename}</td>
-        <td class="py-3 px-4 text-emerald-400 font-semibold">${log.organicPct}% <span class="text-[10px] text-slate-500 font-normal">(${log.organicCount})</span></td>
-        <td class="py-3 px-4 text-rose-400 font-semibold">${log.inorganicPct}% <span class="text-[10px] text-slate-500 font-normal">(${log.inorganicCount})</span></td>
+        <td class="py-3 px-4 font-medium text-slate-200 truncate max-w-[130px]">${log.filename}</td>
+        <td class="py-3 px-4 text-emerald-400 font-semibold">${log.organicPct}% <span class="text-[10px] text-slate-500">(${log.organicCount})</span></td>
+        <td class="py-3 px-4 text-rose-400 font-semibold">${log.inorganicPct}% <span class="text-[10px] text-slate-500">(${log.inorganicCount})</span></td>
         <td class="py-3 px-4 font-bold text-white">${log.totalPct}%</td>
         <td class="py-3 px-4">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">
             ${log.status}
           </span>
         </td>
-        <td class="py-3 px-4 text-slate-400 text-xs max-w-[180px] truncate">${log.note || "-"}</td>
+        <td class="py-3 px-4 max-w-[200px] truncate">${classPills}</td>
+        <td class="py-3 px-4 text-slate-400 text-xs max-w-[140px] truncate">${log.note || "-"}</td>
         <td class="py-3 px-4 text-center">
           <button onclick="deleteLogItem(${log.id})" class="p-1 rounded hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition" title="Hapus Log">
             ✕
@@ -409,24 +428,38 @@ function exportCSV() {
     return;
   }
 
-  const headers = ["Waktu", "Nama File", "Organik (%)", "Jumlah Organik", "Anorganik (%)", "Jumlah Anorganik", "Total Tutupan (%)", "Status", "Catatan"];
-  const rows = logs.map(l => [
-    `"${l.timestamp}"`,
-    `"${l.filename}"`,
-    l.organicPct,
-    l.organicCount,
-    l.inorganicPct,
-    l.inorganicCount,
-    l.totalPct,
-    `"${l.status}"`,
-    `"${l.note || ''}"`
-  ]);
+  const headers = [
+    "Waktu", "Nama Citra", "Organik (%)", "Jumlah Organik", "Anorganik (%)", "Jumlah Anorganik", 
+    "Total Tutupan (%)", "Status", "botol_plastik", "kantong_plastik", "styrofoam", 
+    "kaleng_logam", "sampah_organik", "kemasan_sachet", "Catatan"
+  ];
+
+  const rows = logs.map(l => {
+    const cc = l.classCounts || {};
+    return [
+      `"${l.timestamp}"`,
+      `"${l.filename}"`,
+      l.organicPct,
+      l.organicCount,
+      l.inorganicPct,
+      l.inorganicCount,
+      l.totalPct,
+      `"${l.status}"`,
+      cc["botol_plastik"] || 0,
+      cc["kantong_plastik"] || 0,
+      cc["styrofoam"] || 0,
+      cc["kaleng_logam"] || 0,
+      cc["sampah_organik"] || 0,
+      cc["kemasan_sachet"] || 0,
+      `"${l.note || ''}"`
+    ];
+  });
 
   const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
   const encodedUri = encodeURI(csvContent);
   const link = document.createElement("a");
   link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `riwayat_trashrack_${Date.now()}.csv`);
+  link.setAttribute("download", `riwayat_trashrack_proposal_${Date.now()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

@@ -10,7 +10,6 @@ from detector import simulate_detection
 from src.detector.rack_analyzer import RackAnalyzer
 
 def test_simulate_detection():
-    # Buat kanvas gambar uji
     canvas = Image.new("RGB", (640, 480), color=(50, 100, 150))
     result = simulate_detection(canvas, seed=42)
     
@@ -19,10 +18,16 @@ def test_simulate_detection():
     assert "inorganic_percentage" in result
     assert "total_percentage" in result
     assert "status" in result
+    assert "class_counts" in result
     assert result["status"] in ["NORMAL", "WASPADA", "BAHAYA"]
     assert result["organic_percentage"] >= 0.0
     assert result["inorganic_percentage"] >= 0.0
     assert result["total_percentage"] <= 100.0
+
+    # Pastikan 6 kelas proposal tersedia di dictionary hitungan
+    expected_classes = ["botol_plastik", "kantong_plastik", "styrofoam", "kaleng_logam", "sampah_organik", "kemasan_sachet"]
+    for cls in expected_classes:
+        assert cls in result["class_counts"]
 
 def test_calculate_box_area():
     analyzer = RackAnalyzer()
