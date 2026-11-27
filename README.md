@@ -59,7 +59,7 @@ smart-trashrack-rtc/
 │   └── test_detector.py
 ├── .env.example              # Template variabel rahasia / IP kamera
 ├── .gitignore                # Proteksi agar file besar, model .pt, & db tidak ter-push
-├── app.py                    # Entry point aplikasi dashboard web Streamlit (opsi lokal)
+├── streamlit_app.py          # Entry point aplikasi dashboard web Streamlit (opsi lokal)
 ├── detector.py               # Facade runner sistem deteksi AI
 ├── requirements.txt          # Daftar dependensi library Python
 └── README.md                 # Dokumentasi proyek & panduan tim
@@ -72,7 +72,7 @@ smart-trashrack-rtc/
 | Peran Tim | Folder Kerja Utama | Tanggung Jawab |
 | :--- | :--- | :--- |
 | **AI / Computer Vision** | `src/detector/`, `models/` | Melatih model YOLO, fine-tuning bobot, mengunggah model ke Cloud Drive, serta kalibrasi rumus kalkulasi sampah. |
-| **Frontend / Streamlit** | `src/ui/`, `app.py` | Mengembangkan tata letak dashboard, grafik statistik, metrik real-time, dan tampilan visual. |
+| **Frontend / Streamlit** | `src/ui/`, `streamlit_app.py` | Mengembangkan tata letak dashboard, grafik statistik, metrik real-time, dan tampilan visual. |
 | **Backend & Database** | `src/database/`, `database/` | Mengelola skema SQL, logging performa deteksi, serta optimasi query riwayat. |
 | **IoT / Kamera / Stream** | `src/utils/camera.py`, `config/` | Integrasi RTSP kamera lapangan, optimasi bitrate video, dan penyesuaian Region of Interest (ROI). |
 
@@ -119,7 +119,7 @@ cp .env.example .env
 
 ### 6. Jalankan Aplikasi
 ```bash
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 Akses dashboard di browser melalui `http://localhost:8501`.
 
