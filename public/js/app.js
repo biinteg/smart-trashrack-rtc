@@ -62,17 +62,43 @@ document.addEventListener("DOMContentLoaded", () => {
   aiModelLoadPromise = loadAIModel();
 });
 
+// detectorMode: null = belum diputuskan, "yolo" = model YOLO (best.onnx), "coco" = cadangan COCO-SSD + CV
+let detectorMode = null;
+
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = src;
+    el.onload = resolve;
+    el.onerror = () => reject(new Error("Gagal memuat " + src));
+    document.head.appendChild(el);
+  });
+}
+
 async function loadAIModel() {
-  if (typeof cocoSsd === "undefined") {
-    updateModelBadge("fallback");
-    return null;
-  }
+  // 1) Coba model YOLO hasil training (public/yolo/best.onnx)
   try {
-    aiModel = await cocoSsd.load({ base: "mobilenet_v2" });
-    updateModelBadge("ready");
-    return aiModel;
+    await loadYolo();
+    detectorMode = "yolo";
+    updateModelBadge("yolo");
+    return "yolo";
   } catch (err) {
-    console.warn("Gagal memuat COCO-SSD Neural Network, menggunakan fallback CV:", err);
+    console.warn("Model YOLO tidak bisa dimuat, beralih ke COCO-SSD cadangan:", err);
+  }
+
+  // 2) Cadangan: COCO-SSD + segmentasi CV (perilaku lama)
+  try {
+    if (typeof cocoSsd === "undefined") {
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs");
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd");
+    }
+    aiModel = await cocoSsd.load({ base: "mobilenet_v2" });
+    detectorMode = "coco";
+    updateModelBadge("coco");
+    return "coco";
+  } catch (err) {
+    console.warn("Gagal memuat COCO-SSD, menggunakan CV saja:", err);
+    detectorMode = "coco";
     updateModelBadge("fallback");
     return null;
   }
@@ -80,11 +106,16 @@ async function loadAIModel() {
 
 function updateModelBadge(state) {
   if (!aiModelStatus) return;
-  if (state === "ready") {
-    aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#DFF8D3] text-[#1D7A22] border border-[#46C81E]/25 font-semibold";
-    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#46C81E]"></span> AI Neural Net Siap`;
+  const green = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#DFF8D3] text-[#1D7A22] border border-[#46C81E]/25 font-semibold";
+  const blue = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#D6ECFF] text-[#1D4ED8] border border-[#3C82F6]/25 font-semibold";
+  if (state === "yolo") {
+    aiModelStatus.className = green;
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#46C81E]"></span> YOLO26n Siap`;
+  } else if (state === "coco") {
+    aiModelStatus.className = blue;
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3C82F6]"></span> Mode Cadangan (COCO-SSD + CV)`;
   } else {
-    aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#D6ECFF] text-[#1D4ED8] border border-[#3C82F6]/25 font-semibold";
+    aiModelStatus.className = blue;
     aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3C82F6]"></span> Mode CV Segmentasi`;
   }
 }
@@ -560,12 +591,12 @@ async function runAnalysis() {
   btnAnalyze.disabled = true;
   btnAnalyze.innerHTML = ANALYZE_LOADING_HTML;
 
-  // Tunggu model COCO-SSD selesai dimuat (maksimal 6 detik agar tidak macet)
-  if (!aiModel && aiModelLoadPromise) {
+  // Tunggu model selesai dimuat (maksimal 20 detik agar tidak macet)
+  if (detectorMode === null && aiModelLoadPromise) {
     try {
       await Promise.race([
         aiModelLoadPromise,
-        new Promise(resolve => setTimeout(resolve, 6000))
+        new Promise(resolve => setTimeout(resolve, 20000))
       ]);
     } catch (_) {}
   }
@@ -596,7 +627,9 @@ async function runAnalysis() {
     let finalDetections = [];
 
     // 2. Jalankan Deteksi Neural Network (COCO-SSD)
-    if (aiModel) {
+    if (detectorMode === "yolo") {
+      finalDetections = await detectYolo(currentImage);
+    } else if (aiModel) {
       const predictions = await aiModel.detect(currentImage, 20, 0.28);
 
       for (const pred of predictions) {
@@ -635,8 +668,10 @@ async function runAnalysis() {
     }
 
     // 3. Jalankan Segmentasi Blob Foreground untuk menangkap objek lain (plastik kresek/daun) yang terlewat
-    const blobDetections = detectForegroundBlobs(imgData, sW, sH, w, h, finalDetections, bgColors);
-    finalDetections = finalDetections.concat(blobDetections);
+    if (detectorMode !== "yolo") {
+      const blobDetections = detectForegroundBlobs(imgData, sW, sH, w, h, finalDetections, bgColors);
+      finalDetections = finalDetections.concat(blobDetections);
+    }
 
     // 4. Hitung Statistik & Gambar Bounding Box
     const classCounts = {};
