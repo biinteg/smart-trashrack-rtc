@@ -551,11 +551,14 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
 
 // ==================== PROSES DETEKSI HYBRID UTAMA ====================
 
+const ANALYZE_BTN_HTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Jalankan Deteksi YOLO &amp; Klasifikasi Sampah`;
+const ANALYZE_LOADING_HTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Menjalankan Inferensi Neural Network &amp; CV...`;
+
 async function runAnalysis() {
   if (!currentImage) return;
 
   btnAnalyze.disabled = true;
-  btnAnalyze.innerHTML = `<span>🔍</span> Menjalankan Inferensi Neural Network & CV...`;
+  btnAnalyze.innerHTML = ANALYZE_LOADING_HTML;
 
   // Tunggu model COCO-SSD selesai dimuat (maksimal 6 detik agar tidak macet)
   if (!aiModel && aiModelLoadPromise) {
@@ -710,14 +713,14 @@ async function runAnalysis() {
     renderResults(lastAnalysisResult);
 
     btnAnalyze.disabled = false;
-    btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah`;
+    btnAnalyze.innerHTML = ANALYZE_BTN_HTML;
     resultsSection.classList.remove("hidden");
     resultsSection.scrollIntoView({ behavior: "smooth" });
   } catch (error) {
     console.error("Kesalahan saat menganalisis citra:", error);
     alert("Terjadi kesalahan saat menganalisis citra. Silakan coba lagi.");
     btnAnalyze.disabled = false;
-    btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah`;
+    btnAnalyze.innerHTML = ANALYZE_BTN_HTML;
   }
 }
 
@@ -735,21 +738,21 @@ function renderResults(res) {
   statusBanner.className = "p-4 rounded-2xl border flex items-center gap-3.5";
   if (res.status === "NORMAL") {
     statusBanner.classList.add("bg-[#DFF8D3]", "border-[#46C81E]/30", "text-[#14532D]");
-    statusIcon.textContent = "🟢";
+    statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#1D7A22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
     statusTitle.textContent = `STATUS: NORMAL (Aliran Sungai Bersih - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Kapasitas saringan air masih optimal. Aliran air berjalan lancar tanpa hambatan.";
     metricStatus.className = "text-2xl font-extrabold text-[#1D7A22]";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#46C81E]";
   } else if (res.status === "WASPADA") {
     statusBanner.classList.add("bg-[#FFF0C2]", "border-[#F59E0B]/30", "text-[#78350F]");
-    statusIcon.textContent = "🟡";
+    statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#D97706]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
     statusTitle.textContent = `STATUS: WASPADA (Sampah Mulai Menumpuk - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah terdeteksi signifikan pada saringan. Disarankan memantau pintu air.";
     metricStatus.className = "text-2xl font-extrabold text-[#92400E]";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#F59E0B]";
   } else {
     statusBanner.classList.add("bg-[#FDE1D7]", "border-[#EF4444]/30", "text-[#7F1D1D]");
-    statusIcon.textContent = "🔴";
+    statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#B91C1C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`;
     statusTitle.textContent = `STATUS: BAHAYA (Penyumbatan Kritis - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah melebihi ambang batas! Berpotensi memicu luapan air. Segera lakukan pembersihan!";
     metricStatus.className = "text-2xl font-extrabold text-[#B91C1C]";
@@ -785,7 +788,7 @@ function saveCurrentLog() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
 
   noteInput.value = "";
-  alert("✅ Hasil deteksi citra berhasil disimpan ke riwayat!");
+  alert("Hasil deteksi citra berhasil disimpan ke riwayat!");
   loadLogs();
 }
 
@@ -834,8 +837,8 @@ function loadLogs() {
         <td class="py-3 px-4 max-w-[200px] truncate">${classPills}</td>
         <td class="py-3 px-4 text-slate-500 text-xs max-w-[140px] truncate">${log.note || "-"}</td>
         <td class="py-3 px-4 text-center">
-          <button onclick="deleteLogItem(${log.id})" class="p-1.5 rounded-lg hover:bg-[#FDE1D7] text-[#B91C1C] transition" title="Hapus Log">
-            ✕
+          <button onclick="deleteLogItem(${log.id})" class="p-1.5 rounded-lg hover:bg-[#FDE1D7] text-[#B91C1C] transition inline-flex items-center justify-center" title="Hapus Log">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </td>
       </tr>

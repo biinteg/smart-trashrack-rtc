@@ -41,8 +41,12 @@
   <header class="border-b border-slate-200/80 bg-white/85 backdrop-blur-md sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-3.5">
-        <div class="w-10 h-10 rounded-xl bg-[#3366FF] flex items-center justify-center text-white text-lg shadow-md shadow-[#3366FF]/25">
-          🌊
+        <div class="w-10 h-10 rounded-xl bg-[#3366FF] flex items-center justify-center text-white shadow-md shadow-[#3366FF]/25">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+            <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+            <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+          </svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
@@ -210,15 +214,24 @@
             <p class="text-xs text-slate-500 mt-0.5">Mendukung format JPG, JPEG, dan PNG (Resolusi ESP32-CAM: 640&times;480 VGA)</p>
           </div>
           <button id="btnSample" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#D6E4FF]/70 hover:bg-[#D6E4FF] text-[#1A39B6] transition flex items-center justify-center gap-2">
-            <span>🎨</span> Gunakan Sampel Pintu Air
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+            Gunakan Sampel Pintu Air
           </button>
         </div>
 
         <!-- Drag & Drop Zone -->
         <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-[#3366FF] rounded-2xl p-8 text-center cursor-pointer bg-slate-50/70 hover:bg-[#F0F5FF]/60 transition group">
           <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" class="hidden" />
-          <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-[#D6E4FF] text-[#3366FF] flex items-center justify-center text-2xl group-hover:scale-105 transition shadow-sm">
-            📥
+          <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-[#D6E4FF] text-[#3366FF] flex items-center justify-center group-hover:scale-105 transition shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
           </div>
           <p class="text-sm font-bold text-slate-800">Klik untuk memilih foto atau seret ke area ini</p>
           <p class="text-xs text-slate-500 mt-1">Atau klik tombol sampel di atas untuk langsung menguji deteksi</p>
@@ -228,7 +241,10 @@
         <!-- Action Button -->
         <div class="flex justify-end">
           <button id="btnAnalyze" disabled class="px-6 py-3 rounded-xl font-semibold text-sm bg-[#3366FF] hover:bg-[#254EDA] text-white transition shadow-lg shadow-[#3366FF]/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none flex items-center gap-2">
-            <span>🚀</span> Jalankan Deteksi YOLO &amp; Klasifikasi Sampah
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3"/>
+            </svg>
+            Jalankan Deteksi YOLO &amp; Klasifikasi Sampah
           </button>
         </div>
 
@@ -348,13 +364,27 @@
           <!-- Images Side by Side -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
-              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">🖼️ Citra Akuisisi ESP32-CAM</h4>
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                  <circle cx="9" cy="9" r="2"/>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                Citra Akuisisi ESP32-CAM
+              </h4>
               <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video flex items-center justify-center shadow-inner">
                 <img id="imgOriginal" class="w-full h-full object-contain" alt="Original Image" />
               </div>
             </div>
             <div class="space-y-2">
-              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">🎯 Hasil Inferensi YOLO &amp; Anotasi Bounding Box</h4>
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <circle cx="12" cy="12" r="6"/>
+                  <circle cx="12" cy="12" r="2"/>
+                </svg>
+                Hasil Inferensi YOLO &amp; Anotasi Bounding Box
+              </h4>
               <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video flex items-center justify-center relative shadow-inner">
                 <canvas id="canvasAnnotated" class="w-full h-full object-contain"></canvas>
               </div>
@@ -365,7 +395,12 @@
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-3">
             <input type="text" id="noteInput" placeholder="Catatan kondisi sungai (misal: Sektor hilir, cuaca cerah, air keruh)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#3366FF] focus:ring-2 focus:ring-[#3366FF]/15 transition" />
             <button id="btnSaveLog" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#3366FF] hover:bg-[#254EDA] text-white transition shadow-md shadow-[#3366FF]/20 whitespace-nowrap flex items-center justify-center gap-2">
-              <span>💾</span> Simpan Log Pemeriksaan
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+                <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/>
+                <path d="M7 3v4a1 1 0 0 0 1 1h7"/>
+              </svg>
+              Simpan Log Pemeriksaan
             </button>
           </div>
         </div>
@@ -395,10 +430,20 @@
           </div>
           <div class="flex items-center gap-2.5">
             <button id="btnExportCSV" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition flex items-center gap-2">
-              <span>📥</span> Ekspor CSV
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              Ekspor CSV
             </button>
             <button id="btnClearLogs" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FDE1D7]/70 hover:bg-[#FDE1D7] text-[#B91C1C] border border-[#EF4444]/20 transition flex items-center gap-2">
-              <span>🗑️</span> Hapus Semua
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+              Hapus Semua
             </button>
           </div>
         </div>
