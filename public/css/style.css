@@ -1,17 +1,60 @@
-/* Custom Utilities & Animations */
+/* Design System Tokens & Custom Utilities (Semantic Board + Palette Scale) */
+:root {
+  --bg-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --border-subtle: #e2e8f0;
+  --primary-100: #d6e4ff;
+  --primary-200: #adc8ff;
+  --primary-500: #3366ff;
+  --primary-600: #254eda;
+  --primary-700: #1a39b6;
+  --success-100: #dff8d3;
+  --success-500: #46c81e;
+  --success-700: #1d7a22;
+  --info-100: #d6ecff;
+  --info-500: #3c82f6;
+  --info-700: #1d4ed8;
+  --warning-100: #fff0c2;
+  --warning-500: #f59e0b;
+  --warning-800: #92400e;
+  --danger-100: #fde1d7;
+  --danger-500: #ef4444;
+  --danger-700: #b91c1c;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+  background-size: 22px 22px;
+}
+
+.board-card {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+}
+
+.board-card-sm {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #020617;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #94a3b8;
 }
 
 @keyframes pulse-subtle {

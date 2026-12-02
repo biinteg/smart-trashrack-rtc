@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,21 +7,26 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            brand: {
-              50: '#f0fdfa',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
+            primary: {
+              100: '#D6E4FF',
+              200: '#ADC8FF',
+              300: '#85A9FF',
+              400: '#6690FF',
+              500: '#3366FF',
+              600: '#254EDA',
+              700: '#1A39B6',
+              800: '#102693',
+              900: '#0A1A7A',
             }
           }
         }
@@ -30,269 +35,430 @@
   </script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-teal-500 selection:text-white">
+<body class="text-slate-900 min-h-screen font-sans antialiased selection:bg-[#3366FF] selection:text-white">
 
   <!-- Top Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+  <header class="border-b border-slate-200/80 bg-white/85 backdrop-blur-md sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center text-white text-xl shadow-lg shadow-teal-500/20">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-[#3366FF] flex items-center justify-center text-white text-lg shadow-md shadow-[#3366FF]/25">
           🌊
         </div>
         <div>
-          <h1 class="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
             Smart Trashrack RTC
-            <span class="text-xs px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-medium">YOLO &bull; ESP32-CAM</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#D6E4FF] text-[#1A39B6] font-semibold">YOLO &bull; ESP32-CAM</span>
           </h1>
-          <p class="text-xs text-slate-400">Deteksi dan Klasifikasi Sampah Sungai & Saringan Pintu Air Real-Time</p>
+          <p class="text-xs text-slate-500 hidden sm:block">Deteksi dan Klasifikasi Sampah Sungai &amp; Saringan Pintu Air Real-Time</p>
         </div>
       </div>
-      <div class="flex items-center space-x-3">
-        <span id="aiModelStatus" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 font-medium">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+
+      <div class="flex items-center space-x-2.5">
+        <span id="aiModelStatus" class="hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#FFF0C2] text-[#92400E] border border-[#F59E0B]/25 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse"></span>
           Memuat Model AI...
         </span>
-        <a href="https://github.com/biinteg/smart-trashrack-rtc" target="_blank" rel="noopener noreferrer" class="text-xs flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        <a href="https://github.com/biinteg/smart-trashrack-rtc" target="_blank" rel="noopener noreferrer" class="text-xs flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold shadow-sm transition">
+          <svg class="w-4 h-4 fill-current text-slate-700" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           Repository
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    
-    <!-- Proposal 6 Classes Info Banner -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-800">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-2">
-          <span>🎯</span> 6 Kelas Deteksi Sampah Sungai (Tabel 2.2 Proposal)
-        </h3>
-        <span class="text-xs text-slate-400">Target Akurasi: mAP@0.5 &ge; 80% &bull; ESP32-CAM OV2640</span>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+    <!-- 01 · Semantic Classification Board -->
+    <section class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2.5">
+          <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold tracking-wide">
+            01 &middot; Semantic Classes
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            6 kelas deteksi yang langsung kebaca.
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md md:text-right leading-relaxed">
+          Pola klasifikasi Tabel 2.2 Proposal: target akurasi mAP@0.5 &ge; 80% pada citra ESP32-CAM OV2640 (640&times;480).
+        </p>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs">
-        <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30 flex flex-col justify-between">
-          <span class="text-blue-400 font-semibold">1. botol_plastik</span>
-          <p class="text-[11px] text-slate-400 mt-1">Botol air mineral, botol minuman, silinder</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- Class 1 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#D6ECFF] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#1D4ED8] text-[11px] font-semibold shadow-sm">class.01</span>
+              <span class="w-7 h-7 rounded-lg bg-[#3B82F6] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#1E3A8A]">botol_plastik</h3>
+              <p class="text-[11px] text-[#1D4ED8]/90 mt-1 leading-snug">Botol air mineral, botol minuman, silinder.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Anorganik
+          </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-pink-500/30 flex flex-col justify-between">
-          <span class="text-pink-400 font-semibold">2. kantong_plastik</span>
-          <p class="text-[11px] text-slate-400 mt-1">Kresek belanja, plastik pembungkus, lembaran</p>
+
+        <!-- Class 2 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#FCE7F3] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#BE185D] text-[11px] font-semibold shadow-sm">class.02</span>
+              <span class="w-7 h-7 rounded-lg bg-[#EC4899] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#831843]">kantong_plastik</h3>
+              <p class="text-[11px] text-[#BE185D]/90 mt-1 leading-snug">Kresek belanja, plastik pembungkus, lembaran.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Anorganik
+          </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-orange-500/30 flex flex-col justify-between">
-          <span class="text-orange-400 font-semibold">3. styrofoam</span>
-          <p class="text-[11px] text-slate-400 mt-1">Wadah makanan, gabus putih, mengapung tinggi</p>
+
+        <!-- Class 3 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#FFF0C2] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#B45309] text-[11px] font-semibold shadow-sm">class.03</span>
+              <span class="w-7 h-7 rounded-lg bg-[#F97316] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#78350F]">styrofoam</h3>
+              <p class="text-[11px] text-[#92400E]/90 mt-1 leading-snug">Wadah makanan, gabus putih, mengapung tinggi.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Anorganik
+          </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-purple-500/30 flex flex-col justify-between">
-          <span class="text-purple-400 font-semibold">4. kaleng_logam</span>
-          <p class="text-[11px] text-slate-400 mt-1">Kaleng minuman, kaleng makanan, logam mengilap</p>
+
+        <!-- Class 4 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#F3E8FF] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#7E22CE] text-[11px] font-semibold shadow-sm">class.04</span>
+              <span class="w-7 h-7 rounded-lg bg-[#A855F7] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#581C87]">kaleng_logam</h3>
+              <p class="text-[11px] text-[#7E22CE]/90 mt-1 leading-snug">Kaleng minuman, kaleng makanan, logam mengilap.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Anorganik
+          </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between">
-          <span class="text-emerald-400 font-semibold">5. sampah_organik</span>
-          <p class="text-[11px] text-slate-400 mt-1">Ranting kayu, daun, eceng gondok, batang tanaman</p>
+
+        <!-- Class 5 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#DFF8D3] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#1D7A22] text-[11px] font-semibold shadow-sm">class.05</span>
+              <span class="w-7 h-7 rounded-lg bg-[#46C81E] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#14532D]">sampah_organik</h3>
+              <p class="text-[11px] text-[#1D7A22]/90 mt-1 leading-snug">Ranting kayu, daun, eceng gondok, batang tanaman.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Organik
+          </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between">
-          <span class="text-rose-400 font-semibold">6. kemasan_sachet</span>
-          <p class="text-[11px] text-slate-400 mt-1">Bungkus mie instan, sachet kopi, sampo, warna mencolok</p>
+
+        <!-- Class 6 -->
+        <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+          <div class="rounded-2xl p-4 bg-[#FDE1D7] flex flex-col justify-between min-h-[140px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#B91C1C] text-[11px] font-semibold shadow-sm">class.06</span>
+              <span class="w-7 h-7 rounded-lg bg-[#EF4444] shadow-sm"></span>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-bold text-sm text-[#7F1D1D]">kemasan_sachet</h3>
+              <p class="text-[11px] text-[#B91C1C]/90 mt-1 leading-snug">Bungkus mie instan, sachet kopi, sampo mencolok.</p>
+            </div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+            <strong class="text-slate-700">Tipe:</strong> Anorganik
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Upload and Detection Section -->
-    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <h2 class="text-xl font-bold text-white flex items-center gap-2">
-            📸 Pengujian Citra Sampah Sungai / Saringan Air
+    <!-- 02 · Detection & Analysis Board -->
+    <section class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2.5">
+          <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-[#3366FF] text-white text-xs font-semibold tracking-wide">
+            02 &middot; Detection Board
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Pengujian citra saringan pintu air.
           </h2>
-          <p class="text-sm text-slate-400 mt-1">Unggah citra hasil akuisisi ESP32-CAM atau gunakan generator citra uji saringan air.</p>
         </div>
-        <div class="flex items-center gap-3">
-          <button id="btnSample" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-teal-400 border border-teal-500/30 transition flex items-center gap-2">
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md md:text-right leading-relaxed">
+          Unggah citra hasil akuisisi ESP32-CAM atau gunakan generator citra uji untuk melihat metrik tutupan secara instan.
+        </p>
+      </div>
+
+      <div class="board-card p-6 sm:p-8 space-y-6">
+        <!-- Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Input Citra Uji</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Mendukung format JPG, JPEG, dan PNG (Resolusi ESP32-CAM: 640&times;480 VGA)</p>
+          </div>
+          <button id="btnSample" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#D6E4FF]/70 hover:bg-[#D6E4FF] text-[#1A39B6] transition flex items-center justify-center gap-2">
             <span>🎨</span> Gunakan Sampel Pintu Air
           </button>
         </div>
-      </div>
 
-      <!-- Drag & Drop Zone -->
-      <div class="mt-6">
-        <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-teal-500/60 rounded-2xl p-8 text-center cursor-pointer bg-slate-950/40 hover:bg-slate-950/80 transition group">
+        <!-- Drag & Drop Zone -->
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-[#3366FF] rounded-2xl p-8 text-center cursor-pointer bg-slate-50/70 hover:bg-[#F0F5FF]/60 transition group">
           <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" class="hidden" />
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-3xl group-hover:scale-110 transition">
+          <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-[#D6E4FF] text-[#3366FF] flex items-center justify-center text-2xl group-hover:scale-105 transition shadow-sm">
             📥
           </div>
-          <p class="text-sm font-semibold text-white">Klik untuk memilih foto atau seret ke area ini</p>
-          <p class="text-xs text-slate-400 mt-1">Mendukung format JPG, JPEG, dan PNG (Resolusi ESP32-CAM: 640x480 VGA)</p>
-          <p id="selectedFileName" class="text-xs text-teal-400 mt-3 font-mono hidden"></p>
-        </div>
-      </div>
-
-      <!-- Action Button -->
-      <div class="mt-6 flex justify-end">
-        <button id="btnAnalyze" disabled class="px-6 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 transition shadow-lg shadow-teal-500/20 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
-          <span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah
-        </button>
-      </div>
-
-      <!-- Preview and Results Area (Hidden Initially) -->
-      <div id="resultsSection" class="mt-8 pt-8 border-t border-slate-800 space-y-6 hidden">
-        
-        <!-- Status Banner -->
-        <div id="statusBanner" class="p-4 rounded-2xl border flex items-center gap-3">
-          <span id="statusIcon" class="text-2xl"></span>
-          <div>
-            <h3 id="statusTitle" class="font-bold text-base"></h3>
-            <p id="statusDesc" class="text-xs text-slate-300 mt-0.5"></p>
-          </div>
+          <p class="text-sm font-bold text-slate-800">Klik untuk memilih foto atau seret ke area ini</p>
+          <p class="text-xs text-slate-500 mt-1">Atau klik tombol sampel di atas untuk langsung menguji deteksi</p>
+          <p id="selectedFileName" class="text-xs text-[#254EDA] bg-[#D6E4FF]/60 inline-block px-3 py-1 rounded-full mt-3 font-mono font-semibold hidden"></p>
         </div>
 
-        <!-- Metric Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-            <span class="text-xs text-slate-400 font-medium">🌿 Tutupan Organik</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="metricOrganic" class="text-2xl font-bold text-emerald-400">0%</span>
-              <span id="countOrganic" class="text-xs text-slate-400">0 objek</span>
-            </div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-            <span class="text-xs text-slate-400 font-medium">🥤 Tutupan Anorganik</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="metricInorganic" class="text-2xl font-bold text-rose-400">0%</span>
-              <span id="countInorganic" class="text-xs text-slate-400">0 objek</span>
-            </div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-            <span class="text-xs text-slate-400 font-medium">📊 Total Tutupan Saringan</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="metricTotal" class="text-2xl font-bold text-white">0%</span>
-              <span class="text-xs text-slate-400">dari kapasitas rack</span>
-            </div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-            <span class="text-xs text-slate-400 font-medium">🚨 Status Pintu Air</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="metricStatus" class="text-2xl font-bold text-teal-400">NORMAL</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Progress Bar -->
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-xs text-slate-400">
-            <span>Tingkat Hambatan Aliran Air</span>
-            <span id="progressText" class="font-medium text-slate-200">0%</span>
-          </div>
-          <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border border-slate-800">
-            <div id="progressBar" class="h-full rounded-full transition-all duration-700 bg-teal-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Breakdown per 6 Kelas Proposal -->
-        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rincian Objek per Kelas:</span>
-          <div id="classBreakdownContainer" class="flex flex-wrap gap-2 pt-1">
-            <!-- Injected by app.js -->
-          </div>
-        </div>
-
-        <!-- Images Side by Side -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-2">
-            <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">🖼️ Citra Akuisisi ESP32-CAM</h4>
-            <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 aspect-video flex items-center justify-center">
-              <img id="imgOriginal" class="w-full h-full object-contain" alt="Original Image" />
-            </div>
-          </div>
-          <div class="space-y-2">
-            <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">🎯 Hasil Inferensi YOLO & Anotasi Bounding Box</h4>
-            <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 aspect-video flex items-center justify-center relative">
-              <canvas id="canvasAnnotated" class="w-full h-full object-contain"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Save to History Form -->
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-4">
-          <input type="text" id="noteInput" placeholder="Catatan kondisi sungai (misal: Sektor hilir, cuaca cerah, air keruh)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500" />
-          <button id="btnSaveLog" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-semibold bg-teal-500 hover:bg-teal-400 text-slate-950 transition whitespace-nowrap flex items-center justify-center gap-2">
-            <span>💾</span> Simpan Log Pemeriksaan
+        <!-- Action Button -->
+        <div class="flex justify-end">
+          <button id="btnAnalyze" disabled class="px-6 py-3 rounded-xl font-semibold text-sm bg-[#3366FF] hover:bg-[#254EDA] text-white transition shadow-lg shadow-[#3366FF]/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none flex items-center gap-2">
+            <span>🚀</span> Jalankan Deteksi YOLO &amp; Klasifikasi Sampah
           </button>
+        </div>
+
+        <!-- Preview and Results Area (Hidden Initially) -->
+        <div id="resultsSection" class="pt-6 border-t border-slate-100 space-y-6 hidden">
+
+          <!-- Status Banner -->
+          <div id="statusBanner" class="p-4 rounded-2xl border flex items-center gap-3.5">
+            <span id="statusIcon" class="text-2xl"></span>
+            <div>
+              <h3 id="statusTitle" class="font-bold text-sm sm:text-base"></h3>
+              <p id="statusDesc" class="text-xs mt-0.5 opacity-90"></p>
+            </div>
+          </div>
+
+          <!-- 4 Semantic Metric Cards (Matching Reference Semantic Board) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Organic Card (Success) -->
+            <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+              <div class="rounded-2xl p-4 bg-[#DFF8D3]">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#1D7A22] text-[11px] font-semibold shadow-sm">organik</span>
+                  <span class="w-7 h-7 rounded-lg bg-[#46C81E]"></span>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold text-[#1D7A22]">Tutupan Organik</p>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span id="metricOrganic" class="text-2xl font-extrabold text-[#14532D]">0%</span>
+                    <span id="countOrganic" class="text-xs font-medium text-[#1D7A22]">0 objek</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+                <strong class="text-slate-700">Kelas:</strong> sampah_organik
+              </div>
+            </div>
+
+            <!-- Inorganic Card (Danger) -->
+            <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+              <div class="rounded-2xl p-4 bg-[#FDE1D7]">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#B91C1C] text-[11px] font-semibold shadow-sm">anorganik</span>
+                  <span class="w-7 h-7 rounded-lg bg-[#EF4444]"></span>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold text-[#B91C1C]">Tutupan Anorganik</p>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span id="metricInorganic" class="text-2xl font-extrabold text-[#7F1D1D]">0%</span>
+                    <span id="countInorganic" class="text-xs font-medium text-[#B91C1C]">0 objek</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+                <strong class="text-slate-700">Kelas:</strong> 5 kelas non-organik
+              </div>
+            </div>
+
+            <!-- Total Coverage Card (Info) -->
+            <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+              <div class="rounded-2xl p-4 bg-[#D6ECFF]">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#1D4ED8] text-[11px] font-semibold shadow-sm">total.rack</span>
+                  <span class="w-7 h-7 rounded-lg bg-[#3C82F6]"></span>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold text-[#1D4ED8]">Total Tutupan Saringan</p>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span id="metricTotal" class="text-2xl font-extrabold text-[#1E3A8A]">0%</span>
+                    <span class="text-xs font-medium text-[#1D4ED8]">kapasitas</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+                <strong class="text-slate-700">Metrik:</strong> Rasio area bounding box
+              </div>
+            </div>
+
+            <!-- Gate Status Card (Warning/Dynamic) -->
+            <div class="board-card-sm p-3 flex flex-col justify-between gap-2.5">
+              <div class="rounded-2xl p-4 bg-[#FFF0C2]">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#92400E] text-[11px] font-semibold shadow-sm">status.rtc</span>
+                  <span class="w-7 h-7 rounded-lg bg-[#F59E0B]"></span>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold text-[#92400E]">Status Pintu Air</p>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span id="metricStatus" class="text-2xl font-extrabold text-[#78350F]">NORMAL</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-medium">
+                <strong class="text-slate-700">Ambang:</strong> Normal / Waspada / Bahaya
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex justify-between text-xs text-slate-600">
+              <span class="font-semibold">Tingkat Hambatan Aliran Air</span>
+              <span id="progressText" class="font-bold font-mono text-slate-900">0%</span>
+            </div>
+            <div class="w-full bg-slate-200/80 h-3 rounded-full overflow-hidden p-0.5">
+              <div id="progressBar" class="h-full rounded-full transition-all duration-700 bg-[#3366FF]" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Breakdown per 6 Kelas Proposal -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian Objek per Kelas:</span>
+            <div id="classBreakdownContainer" class="flex flex-wrap gap-2 pt-0.5">
+              <!-- Injected by app.js -->
+            </div>
+          </div>
+
+          <!-- Images Side by Side -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">🖼️ Citra Akuisisi ESP32-CAM</h4>
+              <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video flex items-center justify-center shadow-inner">
+                <img id="imgOriginal" class="w-full h-full object-contain" alt="Original Image" />
+              </div>
+            </div>
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">🎯 Hasil Inferensi YOLO &amp; Anotasi Bounding Box</h4>
+              <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video flex items-center justify-center relative shadow-inner">
+                <canvas id="canvasAnnotated" class="w-full h-full object-contain"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save to History Form -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-3">
+            <input type="text" id="noteInput" placeholder="Catatan kondisi sungai (misal: Sektor hilir, cuaca cerah, air keruh)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#3366FF] focus:ring-2 focus:ring-[#3366FF]/15 transition" />
+            <button id="btnSaveLog" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#3366FF] hover:bg-[#254EDA] text-white transition shadow-md shadow-[#3366FF]/20 whitespace-nowrap flex items-center justify-center gap-2">
+              <span>💾</span> Simpan Log Pemeriksaan
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- History Table Section -->
-    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-bold text-white flex items-center gap-2">
-            📋 Riwayat Pengujian & Data Log Lapangan
+    <!-- 03 · History Table Section -->
+    <section class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2.5">
+          <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold tracking-wide">
+            03 &middot; History Logs
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Riwayat pengujian &amp; log lapangan.
           </h2>
-          <p class="text-sm text-slate-400 mt-1">Data log tersimpan untuk bahan analisis Bab IV (Akurasi, Sebaran Kelas, & Insiden Bahaya).</p>
         </div>
-        <div class="flex items-center gap-3">
-          <button id="btnExportCSV" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2">
-            <span>📥</span> Ekspor CSV
-          </button>
-          <button id="btnClearLogs" class="px-4 py-2 rounded-xl text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition flex items-center gap-2">
-            <span>🗑️</span> Hapus Semua
-          </button>
-        </div>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md md:text-right leading-relaxed">
+          Data log tersimpan secara lokal untuk bahan analisis akurasi, sebaran kelas sampah, dan insiden bahaya.
+        </p>
       </div>
 
-      <!-- Quick Summary Stats -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-          <span class="text-xs text-slate-400">Total Pengujian</span>
-          <p id="statTotalLogs" class="text-xl font-bold text-white mt-1">0 kali</p>
+      <div class="board-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="text-xs text-slate-500 font-medium">
+            Ringkasan statistik dari seluruh pengujian yang tersimpan
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="btnExportCSV" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition flex items-center gap-2">
+              <span>📥</span> Ekspor CSV
+            </button>
+            <button id="btnClearLogs" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FDE1D7]/70 hover:bg-[#FDE1D7] text-[#B91C1C] border border-[#EF4444]/20 transition flex items-center gap-2">
+              <span>🗑️</span> Hapus Semua
+            </button>
+          </div>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-          <span class="text-xs text-slate-400">Rata-Rata Tutupan</span>
-          <p id="statAvgCoverage" class="text-xl font-bold text-teal-400 mt-1">0%</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-          <span class="text-xs text-slate-400">Insiden Bahaya</span>
-          <p id="statDangerCount" class="text-xl font-bold text-rose-400 mt-1">0 kali</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-          <span class="text-xs text-slate-400">Pengujian Terakhir</span>
-          <p id="statLastCheck" class="text-xs font-medium text-slate-300 mt-2 truncate">-</p>
-        </div>
-      </div>
 
-      <!-- Table Container -->
-      <div class="overflow-x-auto rounded-2xl border border-slate-800">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
-            <tr>
-              <th class="py-3 px-4">Waktu</th>
-              <th class="py-3 px-4">Nama Citra</th>
-              <th class="py-3 px-4">Organik</th>
-              <th class="py-3 px-4">Anorganik</th>
-              <th class="py-3 px-4">Total Tutupan</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4">Rincian Kelas</th>
-              <th class="py-3 px-4">Catatan</th>
-              <th class="py-3 px-4 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="logsTableBody" class="divide-y divide-slate-800 text-slate-300">
-            <tr>
-              <td colspan="9" class="py-8 text-center text-slate-500">
-                Belum ada data pengujian tersimpan. Lakukan deteksi citra di atas untuk menambahkan data.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- Quick Summary Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <span class="text-xs text-slate-500 font-medium">Total Pengujian</span>
+            <p id="statTotalLogs" class="text-xl font-extrabold text-slate-900 mt-1">0 kali</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#D6E4FF]/40 border border-[#ADC8FF]/60">
+            <span class="text-xs text-[#1A39B6] font-medium">Rata-Rata Tutupan</span>
+            <p id="statAvgCoverage" class="text-xl font-extrabold text-[#254EDA] mt-1">0%</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FDE1D7]/50 border border-[#EF4444]/20">
+            <span class="text-xs text-[#B91C1C] font-medium">Insiden Bahaya</span>
+            <p id="statDangerCount" class="text-xl font-extrabold text-[#B91C1C] mt-1">0 kali</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <span class="text-xs text-slate-500 font-medium">Pengujian Terakhir</span>
+            <p id="statLastCheck" class="text-xs font-mono font-semibold text-slate-700 mt-2 truncate">-</p>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
+              <tr>
+                <th class="py-3.5 px-4">Waktu</th>
+                <th class="py-3.5 px-4">Nama Citra</th>
+                <th class="py-3.5 px-4">Organik</th>
+                <th class="py-3.5 px-4">Anorganik</th>
+                <th class="py-3.5 px-4">Total Tutupan</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Rincian Kelas</th>
+                <th class="py-3.5 px-4">Catatan</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody" class="divide-y divide-slate-100 text-slate-700 bg-white">
+              <tr>
+                <td colspan="9" class="py-8 text-center text-slate-400">
+                  Belum ada data pengujian tersimpan. Lakukan deteksi citra di atas untuk menambahkan data.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-500">
-    Smart Trashrack RTC &bull; Tugas Akhir / Skripsi 2026 &bull; YOLO & ESP32-CAM River Waste Monitoring
+  <footer class="border-t border-slate-200/80 bg-white/60 mt-16 py-6 text-center text-xs text-slate-500">
+    Smart Trashrack RTC &bull; Tugas Akhir / Skripsi 2026 &bull; YOLO &amp; ESP32-CAM River Waste Monitoring
   </footer>
 
   <!-- TensorFlow.js & COCO-SSD Neural Network -->

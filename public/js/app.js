@@ -81,11 +81,11 @@ async function loadAIModel() {
 function updateModelBadge(state) {
   if (!aiModelStatus) return;
   if (state === "ready") {
-    aiModelStatus.className = "hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-medium";
-    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Neural Net Siap`;
+    aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#DFF8D3] text-[#1D7A22] border border-[#46C81E]/25 font-semibold";
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#46C81E]"></span> AI Neural Net Siap`;
   } else {
-    aiModelStatus.className = "hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 font-medium";
-    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Mode CV Segmentasi`;
+    aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#D6ECFF] text-[#1D4ED8] border border-[#3C82F6]/25 font-semibold";
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3C82F6]"></span> Mode CV Segmentasi`;
   }
 }
 
@@ -95,16 +95,16 @@ function setupEventListeners() {
 
   dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
-    dropZone.classList.add("border-teal-400", "bg-slate-900");
+    dropZone.classList.add("border-[#3366FF]", "bg-[#F0F5FF]");
   });
 
   dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("border-teal-400", "bg-slate-900");
+    dropZone.classList.remove("border-[#3366FF]", "bg-[#F0F5FF]");
   });
 
   dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
-    dropZone.classList.remove("border-teal-400", "bg-slate-900");
+    dropZone.classList.remove("border-[#3366FF]", "bg-[#F0F5FF]");
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleImage(e.dataTransfer.files[0]);
     }
@@ -727,39 +727,40 @@ function renderResults(res) {
   progressText.textContent = `${res.totalPct}%`;
   progressBar.style.width = `${res.totalPct}%`;
 
-  // Status Banner Styling
-  statusBanner.className = "p-4 rounded-2xl border flex items-center gap-3";
+  // Status Banner Styling (Semantic Board Palette)
+  statusBanner.className = "p-4 rounded-2xl border flex items-center gap-3.5";
   if (res.status === "NORMAL") {
-    statusBanner.classList.add("bg-emerald-950/40", "border-emerald-500/40", "text-emerald-300");
+    statusBanner.classList.add("bg-[#DFF8D3]", "border-[#46C81E]/30", "text-[#14532D]");
     statusIcon.textContent = "🟢";
     statusTitle.textContent = `STATUS: NORMAL (Aliran Sungai Bersih - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Kapasitas saringan air masih optimal. Aliran air berjalan lancar tanpa hambatan.";
-    metricStatus.className = "text-2xl font-bold text-emerald-400";
-    progressBar.className = "h-full rounded-full transition-all duration-700 bg-emerald-500";
+    metricStatus.className = "text-2xl font-extrabold text-[#1D7A22]";
+    progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#46C81E]";
   } else if (res.status === "WASPADA") {
-    statusBanner.classList.add("bg-amber-950/40", "border-amber-500/40", "text-amber-300");
+    statusBanner.classList.add("bg-[#FFF0C2]", "border-[#F59E0B]/30", "text-[#78350F]");
     statusIcon.textContent = "🟡";
     statusTitle.textContent = `STATUS: WASPADA (Sampah Mulai Menumpuk - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah terdeteksi signifikan pada saringan. Disarankan memantau pintu air.";
-    metricStatus.className = "text-2xl font-bold text-amber-400";
-    progressBar.className = "h-full rounded-full transition-all duration-700 bg-amber-500";
+    metricStatus.className = "text-2xl font-extrabold text-[#92400E]";
+    progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#F59E0B]";
   } else {
-    statusBanner.classList.add("bg-rose-950/40", "border-rose-500/40", "text-rose-300");
+    statusBanner.classList.add("bg-[#FDE1D7]", "border-[#EF4444]/30", "text-[#7F1D1D]");
     statusIcon.textContent = "🔴";
     statusTitle.textContent = `STATUS: BAHAYA (Penyumbatan Kritis - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah melebihi ambang batas! Berpotensi memicu luapan air. Segera lakukan pembersihan!";
-    metricStatus.className = "text-2xl font-bold text-rose-500";
-    progressBar.className = "h-full rounded-full transition-all duration-700 bg-rose-500";
+    metricStatus.className = "text-2xl font-extrabold text-[#B91C1C]";
+    progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#EF4444]";
   }
 
   // Render Breakdown Pills
   classBreakdownContainer.innerHTML = PROPOSAL_CLASSES.map(cls => {
     const count = res.classCounts[cls.id] || 0;
-    const opacity = count > 0 ? "opacity-100" : "opacity-40";
+    const opacity = count > 0 ? "opacity-100 shadow-sm" : "opacity-45";
     return `
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border ${opacity}" style="border-color: ${cls.color}40; background-color: ${cls.color}15; color: ${cls.color}">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-white ${opacity}" style="border-color: ${cls.color}40; color: ${cls.color}">
+        <span class="w-2 h-2 rounded-full" style="background-color: ${cls.color}"></span>
         <span>${cls.name}:</span>
-        <strong class="font-bold text-white">${count}</strong>
+        <strong class="font-extrabold text-slate-900">${count}</strong>
       </span>
     `;
   }).join("");
@@ -796,7 +797,7 @@ function loadLogs() {
   if (logs.length === 0) {
     logsTableBody.innerHTML = `
       <tr>
-        <td colspan="9" class="py-8 text-center text-slate-500">
+        <td colspan="9" class="py-8 text-center text-slate-400">
           Belum ada data pengujian tersimpan. Lakukan deteksi citra di atas untuk menambahkan data.
         </td>
       </tr>
@@ -805,31 +806,31 @@ function loadLogs() {
   }
 
   logsTableBody.innerHTML = logs.map((log) => {
-    let badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
-    if (log.status === "WASPADA") badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
-    if (log.status === "BAHAYA") badgeClass = "bg-rose-500/10 text-rose-400 border-rose-500/20";
+    let badgeClass = "bg-[#DFF8D3] text-[#1D7A22] border-[#46C81E]/30";
+    if (log.status === "WASPADA") badgeClass = "bg-[#FFF0C2] text-[#92400E] border-[#F59E0B]/30";
+    if (log.status === "BAHAYA") badgeClass = "bg-[#FDE1D7] text-[#B91C1C] border-[#EF4444]/30";
 
     const classPills = log.classCounts ? Object.entries(log.classCounts)
       .filter(([_, v]) => v > 0)
-      .map(([k, v]) => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 mr-1">${k}:${v}</span>`)
+      .map(([k, v]) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium mr-1">${k}:${v}</span>`)
       .join("") : "-";
 
     return `
-      <tr class="hover:bg-slate-800/40 transition">
-        <td class="py-3 px-4 font-mono text-slate-400 text-xs">${log.timestamp}</td>
-        <td class="py-3 px-4 font-medium text-slate-200 truncate max-w-[130px]">${log.filename}</td>
-        <td class="py-3 px-4 text-emerald-400 font-semibold">${log.organicPct}% <span class="text-[10px] text-slate-500">(${log.organicCount})</span></td>
-        <td class="py-3 px-4 text-rose-400 font-semibold">${log.inorganicPct}% <span class="text-[10px] text-slate-500">(${log.inorganicCount})</span></td>
-        <td class="py-3 px-4 font-bold text-white">${log.totalPct}%</td>
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="py-3 px-4 font-mono text-slate-500 text-xs">${log.timestamp}</td>
+        <td class="py-3 px-4 font-semibold text-slate-800 truncate max-w-[130px]">${log.filename}</td>
+        <td class="py-3 px-4 text-[#1D7A22] font-semibold">${log.organicPct}% <span class="text-[10px] text-slate-400">(${log.organicCount})</span></td>
+        <td class="py-3 px-4 text-[#B91C1C] font-semibold">${log.inorganicPct}% <span class="text-[10px] text-slate-400">(${log.inorganicCount})</span></td>
+        <td class="py-3 px-4 font-extrabold text-slate-900">${log.totalPct}%</td>
         <td class="py-3 px-4">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">
             ${log.status}
           </span>
         </td>
         <td class="py-3 px-4 max-w-[200px] truncate">${classPills}</td>
-        <td class="py-3 px-4 text-slate-400 text-xs max-w-[140px] truncate">${log.note || "-"}</td>
+        <td class="py-3 px-4 text-slate-500 text-xs max-w-[140px] truncate">${log.note || "-"}</td>
         <td class="py-3 px-4 text-center">
-          <button onclick="deleteLogItem(${log.id})" class="p-1 rounded hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition" title="Hapus Log">
+          <button onclick="deleteLogItem(${log.id})" class="p-1.5 rounded-lg hover:bg-[#FDE1D7] text-[#B91C1C] transition" title="Hapus Log">
             ✕
           </button>
         </td>
