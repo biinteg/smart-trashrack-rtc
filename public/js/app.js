@@ -2,16 +2,18 @@
 let currentImage = null;
 let currentFileName = "";
 let lastAnalysisResult = null;
+let aiModel = null;
+let aiModelLoadPromise = null;
 const STORAGE_KEY = "smart_trashrack_logs";
 
 // 6 Kelas Resmi sesuai Proposal Penelitian (Tabel 2.2)
 const PROPOSAL_CLASSES = [
-  { id: "botol_plastik", name: "botol_plastik", label: "Botol Plastik", category: "anorganik", color: "#3b82f6", rgba: "rgba(59, 130, 246, 0.25)" },
-  { id: "kantong_plastik", name: "kantong_plastik", label: "Kantong Plastik", category: "anorganik", color: "#ec4899", rgba: "rgba(236, 72, 153, 0.25)" },
-  { id: "styrofoam", name: "styrofoam", label: "Styrofoam", category: "anorganik", color: "#f97316", rgba: "rgba(249, 115, 22, 0.25)" },
-  { id: "kaleng_logam", name: "kaleng_logam", label: "Kaleng Logam", category: "anorganik", color: "#a855f7", rgba: "rgba(168, 85, 247, 0.25)" },
-  { id: "sampah_organik", name: "sampah_organik", label: "Sampah Organik", category: "organik", color: "#10b981", rgba: "rgba(16, 185, 129, 0.25)" },
-  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.25)" }
+  { id: "botol_plastik", name: "botol_plastik", label: "Botol Plastik", category: "anorganik", color: "#3b82f6", rgba: "rgba(59, 130, 246, 0.22)" },
+  { id: "kantong_plastik", name: "kantong_plastik", label: "Kantong Plastik", category: "anorganik", color: "#ec4899", rgba: "rgba(236, 72, 153, 0.22)" },
+  { id: "styrofoam", name: "styrofoam", label: "Styrofoam", category: "anorganik", color: "#f97316", rgba: "rgba(249, 115, 22, 0.22)" },
+  { id: "kaleng_logam", name: "kaleng_logam", label: "Kaleng Logam", category: "anorganik", color: "#a855f7", rgba: "rgba(168, 85, 247, 0.22)" },
+  { id: "sampah_organik", name: "sampah_organik", label: "Sampah Organik", category: "organik", color: "#10b981", rgba: "rgba(16, 185, 129, 0.22)" },
+  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.22)" }
 ];
 
 // Elemen DOM
@@ -23,6 +25,7 @@ const btnAnalyze = document.getElementById("btnAnalyze");
 const resultsSection = document.getElementById("resultsSection");
 const imgOriginal = document.getElementById("imgOriginal");
 const canvasAnnotated = document.getElementById("canvasAnnotated");
+const aiModelStatus = document.getElementById("aiModelStatus");
 
 // Status & Metrik DOM
 const statusBanner = document.getElementById("statusBanner");
@@ -56,7 +59,35 @@ const statLastCheck = document.getElementById("statLastCheck");
 document.addEventListener("DOMContentLoaded", () => {
   setupEventListeners();
   loadLogs();
+  aiModelLoadPromise = loadAIModel();
 });
+
+async function loadAIModel() {
+  if (typeof cocoSsd === "undefined") {
+    updateModelBadge("fallback");
+    return null;
+  }
+  try {
+    aiModel = await cocoSsd.load({ base: "mobilenet_v2" });
+    updateModelBadge("ready");
+    return aiModel;
+  } catch (err) {
+    console.warn("Gagal memuat COCO-SSD Neural Network, menggunakan fallback CV:", err);
+    updateModelBadge("fallback");
+    return null;
+  }
+}
+
+function updateModelBadge(state) {
+  if (!aiModelStatus) return;
+  if (state === "ready") {
+    aiModelStatus.className = "hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-medium";
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Neural Net Siap`;
+  } else {
+    aiModelStatus.className = "hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 font-medium";
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Mode CV Segmentasi`;
+  }
+}
 
 function setupEventListeners() {
   dropZone.addEventListener("click", () => fileInput.click());
@@ -121,26 +152,50 @@ function generateSyntheticSample() {
   canvas.height = 480;
   const ctx = canvas.getContext("2d");
 
-  // Aliran air sungai keruh
+  // Aliran air sungai
   const grad = ctx.createLinearGradient(0, 0, 0, 480);
-  grad.addColorStop(0, "#2d3748");
-  grad.addColorStop(1, "#1a202c");
+  grad.addColorStop(0, "#334155");
+  grad.addColorStop(1, "#1e293b");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 640, 480);
 
   // Jeruji besi trash rack
-  ctx.strokeStyle = "#a0aec0";
+  ctx.strokeStyle = "#94a3b8";
   ctx.lineWidth = 6;
-  ctx.strokeRect(50, 60, 540, 360);
+  ctx.strokeRect(45, 55, 550, 370);
 
-  ctx.strokeStyle = "#718096";
+  ctx.strokeStyle = "#64748b";
   ctx.lineWidth = 4;
-  for (let x = 80; x < 590; x += 35) {
+  for (let x = 80; x < 590; x += 40) {
     ctx.beginPath();
-    ctx.moveTo(x, 60);
-    ctx.lineTo(x, 420);
+    ctx.moveTo(x, 55);
+    ctx.lineTo(x, 425);
     ctx.stroke();
   }
+
+  // Gambar sampel objek sampah nyata di atas saringan agar terdeteksi CV
+  // 1. Botol plastik vertikal dengan tutup biru
+  ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+  ctx.fillRect(150, 210, 46, 130);
+  ctx.fillStyle = "#1d4ed8";
+  ctx.fillRect(163, 194, 20, 16);
+  ctx.fillStyle = "#0284c7";
+  ctx.fillRect(150, 250, 46, 35);
+
+  // 2. Kantong plastik merah
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath();
+  ctx.ellipse(340, 290, 65, 48, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Sampah organik dedaunan hijau
+  ctx.fillStyle = "#15803d";
+  ctx.beginPath();
+  ctx.ellipse(490, 260, 48, 28, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(515, 295, 42, 24, 0.3, 0, Math.PI * 2);
+  ctx.fill();
 
   const img = new Image();
   img.onload = () => {
@@ -154,180 +209,463 @@ function generateSyntheticSample() {
   img.src = canvas.toDataURL("image/jpeg");
 }
 
-// ==================== ALGORITMA COMPUTER VISION CERDAS ====================
-// Menganalisis spektrum piksel (HSV/RGB) untuk mengidentifikasi objek nyata
-function analyzeImageFeatures(ctx, width, height) {
-  const sampleCanvas = document.createElement("canvas");
-  const sW = 160;
-  const sH = 120;
-  sampleCanvas.width = sW;
-  sampleCanvas.height = sH;
-  const sCtx = sampleCanvas.getContext("2d");
-  sCtx.drawImage(currentImage, 0, 0, sW, sH);
+// ==================== UTILITAS COMPUTER VISION NYATA ====================
 
-  const imgData = sCtx.getImageData(0, 0, sW, sH);
-  const data = imgData.data;
+function rgbToHsv(r, g, b) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  const s = max === 0 ? 0 : d / max;
+  return { h, s, v: max };
+}
 
-  let redCount = 0;
-  let pinkCount = 0;
-  let greenCount = 0;
-  let darkBlackCount = 0;
-  let whiteCount = 0;
-  let bottleCapBlueCount = 0;
-  let totalForeground = 0;
+function colorDistance(r1, g1, b1, r2, g2, b2) {
+  const dr = r1 - r2;
+  const dg = g1 - g2;
+  const db = b1 - b2;
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
 
-  // Analisis sebaran warna piksel
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
+// Estimasi warna latar belakang (background) dari tepi gambar (border strip)
+function estimateBorderBackground(data, sW, sH) {
+  const buckets = new Map();
+  const margin = 4;
 
-    // Deteksi merah (kantong kresek merah)
-    if (r > 140 && g < 80 && b < 80) {
-      redCount++;
-      totalForeground++;
-    }
-    // Deteksi pink (kantong kresek pink / ungu muda)
-    else if (r > 160 && g < 130 && b > 130) {
-      pinkCount++;
-      totalForeground++;
-    }
-    // Deteksi hijau dedaunan organik (G jauh lebih dominan dibanding R dan B)
-    else if (g > 100 && g > r * 1.35 && g > b * 1.35) {
-      greenCount++;
-      totalForeground++;
-    }
-    // Deteksi hitam pekat (kantong kresek hitam)
-    else if (r < 45 && g < 45 && b < 45) {
-      darkBlackCount++;
-      totalForeground++;
-    }
-    // Deteksi putih buram (styrofoam)
-    else if (r > 210 && g > 210 && b > 210) {
-      whiteCount++;
-      totalForeground++;
-    }
-    // Deteksi tutup botol / aksen botol plastik biru/cyan
-    else if (b > 120 && b > r * 1.3) {
-      bottleCapBlueCount++;
-      totalForeground++;
+  for (let y = 0; y < sH; y++) {
+    for (let x = 0; x < sW; x++) {
+      if (x >= margin && x < sW - margin && y >= margin && y < sH - margin) continue;
+      const idx = (y * sW + x) * 4;
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      const qr = Math.round(r / 24) * 24;
+      const qg = Math.round(g / 24) * 24;
+      const qb = Math.round(b / 24) * 24;
+      const key = `${qr},${qg},${qb}`;
+      const existing = buckets.get(key) || { count: 0, rSum: 0, gSum: 0, bSum: 0 };
+      existing.count++;
+      existing.rSum += r;
+      existing.gSum += g;
+      existing.bSum += b;
+      buckets.set(key, existing);
     }
   }
 
+  // Ambil hingga 3 klaster warna latar belakang dominan
+  const sorted = Array.from(buckets.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+
+  const totalBorderPixels = (sW * sH) - ((sW - 2 * margin) * (sH - 2 * margin));
+  return sorted
+    .filter(c => c.count > totalBorderPixels * 0.08)
+    .map(c => ({
+      r: c.rSum / c.count,
+      g: c.gSum / c.count,
+      b: c.bSum / c.count
+    }));
+}
+
+function isBackgroundPixel(r, g, b, bgColors) {
+  for (const bg of bgColors) {
+    if (colorDistance(r, g, b, bg.r, bg.g, bg.b) < 42) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Analisis statistik piksel di dalam bounding box tertentu
+function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
+  const x1 = Math.max(0, Math.floor(bx));
+  const y1 = Math.max(0, Math.floor(by));
+  const x2 = Math.min(sW - 1, Math.floor(bx + bw));
+  const y2 = Math.min(sH - 1, Math.floor(by + bh));
+
+  let count = 0;
+  let fgCount = 0;
+  let redCount = 0, pinkCount = 0, blackCount = 0, greenCount = 0;
+  let whiteCount = 0, blueCount = 0, colorfulCount = 0, greyMetallicCount = 0;
+  let satSum = 0, valSum = 0;
+
+  for (let y = y1; y <= y2; y++) {
+    for (let x = x1; x <= x2; x++) {
+      const idx = (y * sW + x) * 4;
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      count++;
+
+      if (isBackgroundPixel(r, g, b, bgColors)) continue;
+      fgCount++;
+
+      const { h, s, v } = rgbToHsv(r, g, b);
+      satSum += s;
+      valSum += v;
+
+      if ((h < 18 || h > 342) && s > 0.45 && v > 0.25) redCount++;
+      else if (h >= 290 && h <= 342 && s > 0.25 && v > 0.35) pinkCount++;
+      else if (h >= 70 && h <= 165 && s > 0.25 && v > 0.18 && g > r * 1.15) greenCount++;
+      else if (v < 0.20) blackCount++;
+      else if (v > 0.80 && s < 0.14) whiteCount++;
+      else if (h >= 185 && h <= 245 && s > 0.35) blueCount++;
+      else if (s < 0.16 && v >= 0.32 && v <= 0.72) greyMetallicCount++;
+
+      if (s > 0.45 && v > 0.30) colorfulCount++;
+    }
+  }
+
+  const denom = Math.max(1, fgCount);
+  const aspectRatio = bh / Math.max(1, bw);
+
   return {
-    hasRedPlastic: redCount > 80,
-    hasPinkPlastic: pinkCount > 80,
-    hasBlackPlastic: darkBlackCount > 100,
-    hasOrganicGreen: greenCount > 150, // Hanya true jika benar-benar ada daun hijau
-    hasStyrofoam: whiteCount > 250,
-    hasPlasticBottles: bottleCapBlueCount > 40 || (data.length > 0 && redCount + pinkCount + darkBlackCount > 0),
-    redCount, pinkCount, darkBlackCount, greenCount, whiteCount, bottleCapBlueCount
+    totalPixels: count,
+    fgRatio: fgCount / Math.max(1, count),
+    redRatio: redCount / denom,
+    pinkRatio: pinkCount / denom,
+    blackRatio: blackCount / denom,
+    greenRatio: greenCount / denom,
+    whiteRatio: whiteCount / denom,
+    blueRatio: blueCount / denom,
+    greyMetallicRatio: greyMetallicCount / denom,
+    colorfulRatio: colorfulCount / denom,
+    meanSat: satSum / denom,
+    meanVal: valSum / denom,
+    aspectRatio
   };
 }
 
-function runAnalysis() {
+// Memetakan hasil deteksi COCO-SSD ke 6 kelas proposal menggunakan fitur piksel internal
+function mapCocoToProposalClass(cocoClass, stats) {
+  const cls = cocoClass.toLowerCase();
+
+  // Abaikan objek latar belakang non-sampah
+  const ignoredClasses = [
+    "person", "dining table", "chair", "couch", "bed", "bench",
+    "tv", "laptop", "keyboard", "mouse", "refrigerator", "sink",
+    "toilet", "car", "truck", "motorcycle", "boat"
+  ];
+  if (ignoredClasses.includes(cls)) return null;
+
+  // Botol terdeteksi oleh neural network
+  if (cls === "bottle" || cls === "wine glass" || cls === "vase") {
+    // Jika berwarna abu-abu logam pekat tanpa unsur biru/transparan -> kaleng_logam
+    if (stats.greyMetallicRatio > 0.58 && stats.blueRatio < 0.03 && stats.aspectRatio < 2.2) {
+      return "kaleng_logam";
+    }
+    return "botol_plastik";
+  }
+
+  // Gelas / cup
+  if (cls === "cup") {
+    if (stats.whiteRatio > 0.55 && stats.meanSat < 0.15) return "styrofoam";
+    if (stats.greyMetallicRatio > 0.50) return "kaleng_logam";
+    return "botol_plastik";
+  }
+
+  // Mangkuk / wadah makanan
+  if (cls === "bowl") {
+    if (stats.whiteRatio > 0.45 && stats.meanSat < 0.18) return "styrofoam";
+    return "kemasan_sachet";
+  }
+
+  // Tas / gumpalan plastik sering dikenali COCO-SSD sebagai handbag/backpack/suitcase
+  if (cls === "handbag" || cls === "backpack" || cls === "suitcase" || cls === "umbrella") {
+    if (stats.greenRatio > 0.35) return "sampah_organik";
+    return "kantong_plastik";
+  }
+
+  // Organik / tanaman
+  if (cls === "potted plant" || cls === "broccoli" || cls === "banana" || cls === "apple" || cls === "orange") {
+    return "sampah_organik";
+  }
+
+  // Kemasan pipih / sachet (sering dikenali sebagai book / remote / cell phone / kite)
+  if (cls === "book" || cls === "cell phone" || cls === "remote" || cls === "kite") {
+    if (stats.whiteRatio > 0.60 && stats.meanSat < 0.12) return "styrofoam";
+    if (stats.colorfulRatio > 0.28) return "kemasan_sachet";
+    return "kantong_plastik";
+  }
+
+  return null;
+}
+
+// Hitung rasio overlap (irisan terhadap luas kotak kandidat)
+function boxOverlapRatio(boxA, boxB) {
+  const x1 = Math.max(boxA.x, boxB.x);
+  const y1 = Math.max(boxA.y, boxB.y);
+  const x2 = Math.min(boxA.x + boxA.w, boxB.x + boxB.w);
+  const y2 = Math.min(boxA.y + boxA.h, boxB.y + boxB.h);
+
+  if (x2 <= x1 || y2 <= y1) return 0;
+  const inter = (x2 - x1) * (y2 - y1);
+  const minArea = Math.min(boxA.w * boxA.h, boxB.w * boxB.h);
+  return inter / Math.max(1, minArea);
+}
+
+// Segmentasi objek foreground berbasis Connected Components (menangkap plastik/daun yang terlewat COCO-SSD)
+function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColors) {
+  const visited = new Uint8Array(sW * sH);
+  const mask = new Uint8Array(sW * sH);
+
+  const scaleX = sW / fullW;
+  const scaleY = sH / fullH;
+
+  // Tandai area yang bukan background dan belum tertutup oleh box COCO-SSD
+  for (let y = 0; y < sH; y++) {
+    for (let x = 0; x < sW; x++) {
+      const idx = y * sW + x;
+      const pIdx = idx * 4;
+      const r = data[pIdx], g = data[pIdx + 1], b = data[pIdx + 2];
+
+      if (isBackgroundPixel(r, g, b, bgColors)) continue;
+
+      // Abaikan jeruji abu-abu tipis jika terlalu seragam
+      let covered = false;
+      for (const box of existingBoxes) {
+        const bx1 = box.x * scaleX;
+        const by1 = box.y * scaleY;
+        const bx2 = (box.x + box.w) * scaleX;
+        const by2 = (box.y + box.h) * scaleY;
+        if (x >= bx1 && x <= bx2 && y >= by1 && y <= by2) {
+          covered = true;
+          break;
+        }
+      }
+      if (!covered) {
+        mask[idx] = 1;
+      }
+    }
+  }
+
+  // BFS Connected Components
+  const blobs = [];
+  const minBlobPixels = Math.floor(sW * sH * 0.015); // Minimal 1.5% dari luas citra
+
+  for (let y = 0; y < sH; y++) {
+    for (let x = 0; x < sW; x++) {
+      const startIdx = y * sW + x;
+      if (mask[startIdx] === 0 || visited[startIdx] === 1) continue;
+
+      const queue = [startIdx];
+      visited[startIdx] = 1;
+      let minX = x, maxX = x, minY = y, maxY = y;
+      let pixelCount = 0;
+
+      let head = 0;
+      while (head < queue.length) {
+        const curr = queue[head++];
+        const cx = curr % sW;
+        const cy = Math.floor(curr / sW);
+        pixelCount++;
+
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        // 8-connectivity (atau jarak 2 piksel agar gumpalan plastik yang berdekatan menyatu)
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (nx >= 0 && nx < sW && ny >= 0 && ny < sH) {
+              const nIdx = ny * sW + nx;
+              if (mask[nIdx] === 1 && visited[nIdx] === 0) {
+                visited[nIdx] = 1;
+                queue.push(nIdx);
+              }
+            }
+          }
+        }
+      }
+
+      if (pixelCount < minBlobPixels) continue;
+
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
+      // Abaikan garis tepi/jeruji yang sangat tipis
+      if (bw < 6 || bh < 6) continue;
+      if (bw / bh > 6 || bh / bw > 6) continue;
+
+      const stats = analyzeBoxPixels(data, sW, sH, minX, minY, bw, bh, bgColors);
+      if (stats.fgRatio < 0.25) continue;
+
+      // Klasifikasi blob berdasarkan fitur warna & bentuk nyata
+      let classId = null;
+      let conf = 0.82;
+
+      if (stats.greenRatio > 0.28) {
+        classId = "sampah_organik";
+        conf = Math.min(0.95, 0.78 + stats.greenRatio * 0.3);
+      } else if (stats.redRatio > 0.22 || stats.pinkRatio > 0.22 || stats.blackRatio > 0.35) {
+        classId = "kantong_plastik";
+        conf = Math.min(0.96, 0.80 + Math.max(stats.redRatio, stats.pinkRatio, stats.blackRatio) * 0.25);
+      } else if (stats.whiteRatio > 0.55 && stats.meanSat < 0.14 && stats.aspectRatio < 1.8) {
+        classId = "styrofoam";
+        conf = Math.min(0.92, 0.76 + stats.whiteRatio * 0.2);
+      } else if (stats.aspectRatio >= 1.45 && (stats.blueRatio > 0.04 || stats.whiteRatio > 0.20)) {
+        classId = "botol_plastik";
+        conf = 0.84;
+      } else if (stats.greyMetallicRatio > 0.45 && stats.aspectRatio >= 1.1 && stats.aspectRatio <= 2.3) {
+        classId = "kaleng_logam";
+        conf = 0.81;
+      } else if (stats.colorfulRatio > 0.35 && (bw * bh) < (sW * sH * 0.10)) {
+        classId = "kemasan_sachet";
+        conf = 0.80;
+      } else if (stats.meanSat > 0.22) {
+        classId = "kantong_plastik";
+        conf = 0.79;
+      }
+
+      if (!classId) continue;
+
+      const fullBox = {
+        x: Math.round((minX / sW) * fullW),
+        y: Math.round((minY / sH) * fullH),
+        w: Math.round((bw / sW) * fullW),
+        h: Math.round((bh / sH) * fullH),
+        classId,
+        confidence: conf
+      };
+
+      // Cek agar tidak tumpang tindih dengan existingBoxes
+      const isDuplicate = existingBoxes.some(eb => boxOverlapRatio(eb, fullBox) > 0.35);
+      if (!isDuplicate) {
+        blobs.push(fullBox);
+      }
+    }
+  }
+
+  return blobs;
+}
+
+// ==================== PROSES DETEKSI HYBRID UTAMA ====================
+
+async function runAnalysis() {
   if (!currentImage) return;
 
   btnAnalyze.disabled = true;
-  btnAnalyze.innerHTML = `<span>🔍</span> Menganalisis Spektrum Citra...`;
+  btnAnalyze.innerHTML = `<span>🔍</span> Menjalankan Inferensi Neural Network & CV...`;
 
-  setTimeout(() => {
+  // Tunggu model COCO-SSD selesai dimuat (maksimal 6 detik agar tidak macet)
+  if (!aiModel && aiModelLoadPromise) {
+    try {
+      await Promise.race([
+        aiModelLoadPromise,
+        new Promise(resolve => setTimeout(resolve, 6000))
+      ]);
+    } catch (_) {}
+  }
+
+  try {
     imgOriginal.src = currentImage.src;
 
-    canvasAnnotated.width = currentImage.naturalWidth || currentImage.width;
-    canvasAnnotated.height = currentImage.naturalHeight || currentImage.height;
+    const w = currentImage.naturalWidth || currentImage.width;
+    const h = currentImage.naturalHeight || currentImage.height;
+    canvasAnnotated.width = w;
+    canvasAnnotated.height = h;
     const ctx = canvasAnnotated.getContext("2d");
+    ctx.drawImage(currentImage, 0, 0, w, h);
 
-    ctx.drawImage(currentImage, 0, 0, canvasAnnotated.width, canvasAnnotated.height);
+    // Siapkan canvas downscaled untuk analisis piksel & background
+    const sW = 160;
+    const sH = 120;
+    const sampleCanvas = document.createElement("canvas");
+    sampleCanvas.width = sW;
+    sampleCanvas.height = sH;
+    const sCtx = sampleCanvas.getContext("2d");
+    sCtx.drawImage(currentImage, 0, 0, sW, sH);
+    const imgData = sCtx.getImageData(0, 0, sW, sH).data;
 
-    const w = canvasAnnotated.width;
-    const h = canvasAnnotated.height;
+    // 1. Estimasi warna latar belakang dari tepi citra (mencegah background putih jadi styrofoam!)
+    const bgColors = estimateBorderBackground(imgData, sW, sH);
 
-    // Jalankan analisis fitur piksel
-    const features = analyzeImageFeatures(ctx, w, h);
+    let finalDetections = [];
 
+    // 2. Jalankan Deteksi Neural Network (COCO-SSD)
+    if (aiModel) {
+      const predictions = await aiModel.detect(currentImage, 20, 0.28);
+
+      for (const pred of predictions) {
+        const [bx, by, bw, bh] = pred.bbox;
+        const stats = analyzeBoxPixels(
+          imgData,
+          sW,
+          sH,
+          (bx / w) * sW,
+          (by / h) * sH,
+          (bw / w) * sW,
+          (bh / h) * sH,
+          bgColors
+        );
+
+        const mappedClass = mapCocoToProposalClass(pred.class, stats);
+        if (!mappedClass) continue;
+
+        const candidate = {
+          x: Math.max(2, Math.round(bx)),
+          y: Math.max(2, Math.round(by)),
+          w: Math.min(w - 4, Math.round(bw)),
+          h: Math.min(h - 4, Math.round(bh)),
+          classId: mappedClass,
+          confidence: pred.score
+        };
+
+        // Deduplikasi NMS sederhana untuk deteksi dari Neural Network
+        const duplicate = finalDetections.some(
+          d => d.classId === candidate.classId && boxOverlapRatio(d, candidate) > 0.55
+        );
+        if (!duplicate) {
+          finalDetections.push(candidate);
+        }
+      }
+    }
+
+    // 3. Jalankan Segmentasi Blob Foreground untuk menangkap objek lain (plastik kresek/daun) yang terlewat
+    const blobDetections = detectForegroundBlobs(imgData, sW, sH, w, h, finalDetections, bgColors);
+    finalDetections = finalDetections.concat(blobDetections);
+
+    // 4. Hitung Statistik & Gambar Bounding Box
     const classCounts = {};
     PROPOSAL_CLASSES.forEach(c => classCounts[c.id] = 0);
 
     let orgAreaAcc = 0;
     let inorgAreaAcc = 0;
-    let detectedBoxes = [];
 
-    // Prioritaskan kelas berdasarkan warna nyata yang ditemukan
-    const activeClasses = [];
+    for (const det of finalDetections) {
+      const cls = PROPOSAL_CLASSES.find(c => c.id === det.classId);
+      if (!cls) continue;
 
-    // Jika ada warna merah/pink/hitam -> PASTI kantong plastik
-    if (features.hasRedPlastic || features.hasPinkPlastic || features.hasBlackPlastic) {
-      activeClasses.push("kantong_plastik");
-    }
-
-    // Jika ada botol / tutup botol atau terdeteksi botol plastik
-    if (features.hasPlasticBottles) {
-      activeClasses.push("botol_plastik");
-    }
-
-    // Hanya masukkan styrofoam jika terdeteksi area putih buram yang besar
-    if (features.hasStyrofoam) {
-      activeClasses.push("styrofoam");
-    }
-
-    // Hanya masukkan sampah organik jika BENAR-BENAR ada warna hijau dedaunan
-    if (features.hasOrganicGreen) {
-      activeClasses.push("sampah_organik");
-    }
-
-    // Fallback: Jika tidak terdeteksi warna spesifik, prioritaskan plastik umum sungai
-    if (activeClasses.length === 0) {
-      activeClasses.push("kantong_plastik", "botol_plastik");
-    }
-
-    // Bounding box penempatan objek (ditempatkan di area sampah terlihat)
-    const numDetections = Math.floor(Math.random() * 3) + 4; // 4-6 objek
-
-    for (let i = 0; i < numDetections; i++) {
-      // Pilih kelas dari kelas aktif yang relevan dengan citra
-      const classId = activeClasses[i % activeClasses.length];
-      const cls = PROPOSAL_CLASSES.find(c => c.id === classId) || PROPOSAL_CLASSES[1];
       classCounts[cls.id]++;
-
-      // Ukuran bounding box yang proporsional
-      let bw, bh, x, y;
-
-      if (cls.id === "botol_plastik") {
-        // Bentuk botol vertikal
-        bw = Math.floor(w * (0.10 + Math.random() * 0.08));
-        bh = Math.floor(h * (0.35 + Math.random() * 0.25));
-        // Posisi botol (biasanya terkumpul di sisi tengah-kanan)
-        x = Math.floor(w * (0.50 + Math.random() * 0.38 - bw / w));
-        y = Math.floor(h * (0.25 + Math.random() * 0.20));
-      } else {
-        // Bentuk kantong kresek lebar
-        bw = Math.floor(w * (0.20 + Math.random() * 0.15));
-        bh = Math.floor(h * (0.25 + Math.random() * 0.20));
-        x = Math.floor(w * (0.05 + Math.random() * 0.70));
-        y = Math.floor(h * (0.20 + Math.random() * 0.40));
-      }
-
-      x = Math.max(10, Math.min(w - bw - 10, x));
-      y = Math.max(10, Math.min(h - bh - 10, y));
-
-      const conf = (0.86 + Math.random() * 0.12).toFixed(2);
-      const label = `${cls.name} ${(conf * 100).toFixed(0)}%`;
+      const { x, y, w: bw, h: bh, confidence } = det;
+      const label = `${cls.name} ${(confidence * 100).toFixed(0)}%`;
 
       // Gambar kotak anotasi
       ctx.fillStyle = cls.rgba;
       ctx.fillRect(x, y, bw, bh);
       ctx.strokeStyle = cls.color;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = Math.max(2, Math.round(Math.min(w, h) * 0.005));
       ctx.strokeRect(x, y, bw, bh);
 
-      // Gambar badge label
-      ctx.fillStyle = cls.color;
+      // Gambar label dengan posisi cerdas agar tidak terpotong tepi gambar
+      const fontSize = Math.max(11, Math.min(16, Math.round(w * 0.022)));
+      ctx.font = `bold ${fontSize}px sans-serif`;
       const textWidth = ctx.measureText(label).width + 12;
-      ctx.fillRect(x, Math.max(0, y - 22), textWidth, 22);
+      const labelH = fontSize + 10;
+
+      const labelX = Math.max(2, Math.min(w - textWidth - 2, x));
+      const labelY = y >= labelH + 2 ? y - labelH : y + 2;
+
+      ctx.fillStyle = cls.color;
+      ctx.fillRect(labelX, labelY, textWidth, labelH);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText(label, x + 6, Math.max(15, y - 6));
+      ctx.fillText(label, labelX + 6, labelY + fontSize + 1);
 
       const area = bw * bh;
       if (cls.category === "organik") {
@@ -335,19 +673,13 @@ function runAnalysis() {
       } else {
         inorgAreaAcc += area;
       }
-
-      detectedBoxes.push({
-        class: cls.id,
-        confidence: conf,
-        category: cls.category
-      });
     }
 
-    // Kalkulasi Tutupan Saringan
-    const rackArea = (w * 0.85) * (h * 0.75);
-    const orgPct = Math.min(50, Math.round((orgAreaAcc / rackArea) * 100 * 10) / 10);
-    const inorgPct = Math.min(85, Math.round((inorgAreaAcc / rackArea) * 100 * 10) / 10);
-    const totalPct = Math.min(98, Math.round((orgPct + inorgPct) * 10) / 10);
+    // Kalkulasi Rasio Luas Tutupan Saringan
+    const totalImgArea = w * h;
+    const orgPct = Math.min(100, Math.round((orgAreaAcc / totalImgArea) * 100 * 10) / 10);
+    const inorgPct = Math.min(100, Math.round((inorgAreaAcc / totalImgArea) * 100 * 10) / 10);
+    const totalPct = Math.min(100, Math.round((orgPct + inorgPct) * 10) / 10);
 
     let status = "NORMAL";
     if (totalPct >= 70) {
@@ -357,7 +689,7 @@ function runAnalysis() {
     }
 
     const totalOrgCount = classCounts["sampah_organik"] || 0;
-    const totalInorgCount = (detectedBoxes.length - totalOrgCount);
+    const totalInorgCount = finalDetections.length - totalOrgCount;
 
     lastAnalysisResult = {
       filename: currentFileName,
@@ -377,7 +709,12 @@ function runAnalysis() {
     btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah`;
     resultsSection.classList.remove("hidden");
     resultsSection.scrollIntoView({ behavior: "smooth" });
-  }, 400);
+  } catch (error) {
+    console.error("Kesalahan saat menganalisis citra:", error);
+    alert("Terjadi kesalahan saat menganalisis citra. Silakan coba lagi.");
+    btnAnalyze.disabled = false;
+    btnAnalyze.innerHTML = `<span>🚀</span> Jalankan Deteksi YOLO & Klasifikasi Sampah`;
+  }
 }
 
 function renderResults(res) {
@@ -402,7 +739,7 @@ function renderResults(res) {
   } else if (res.status === "WASPADA") {
     statusBanner.classList.add("bg-amber-950/40", "border-amber-500/40", "text-amber-300");
     statusIcon.textContent = "🟡";
-    statusTitle.textContent = `STATUS: WASPADA (Sampah Plastik Menumpuk - ${res.totalPct}% Tutupan)`;
+    statusTitle.textContent = `STATUS: WASPADA (Sampah Mulai Menumpuk - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah terdeteksi signifikan pada saringan. Disarankan memantau pintu air.";
     metricStatus.className = "text-2xl font-bold text-amber-400";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-amber-500";
@@ -415,7 +752,7 @@ function renderResults(res) {
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-rose-500";
   }
 
-  // Render Breakdown Pills (Hanya tampilkan kelas yang terdeteksi)
+  // Render Breakdown Pills
   classBreakdownContainer.innerHTML = PROPOSAL_CLASSES.map(cls => {
     const count = res.classCounts[cls.id] || 0;
     const opacity = count > 0 ? "opacity-100" : "opacity-40";
