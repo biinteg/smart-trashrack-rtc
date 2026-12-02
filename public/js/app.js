@@ -291,7 +291,7 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
   let count = 0;
   let fgCount = 0;
   let redCount = 0, pinkCount = 0, blackCount = 0, greenCount = 0;
-  let whiteCount = 0, blueCount = 0, colorfulCount = 0, greyMetallicCount = 0;
+  let whiteCount = 0, blueCount = 0, colorfulCount = 0, greyMetallicCount = 0, coolTintCount = 0;
   let satSum = 0, valSum = 0;
 
   for (let y = y1; y <= y2; y++) {
@@ -311,10 +311,11 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
       else if (h >= 290 && h <= 342 && s > 0.25 && v > 0.35) pinkCount++;
       else if (h >= 70 && h <= 165 && s > 0.25 && v > 0.18 && g > r * 1.15) greenCount++;
       else if (v < 0.20) blackCount++;
-      else if (v > 0.80 && s < 0.14) whiteCount++;
+      else if (v > 0.73 && s < 0.14) whiteCount++;
       else if (h >= 185 && h <= 245 && s > 0.35) blueCount++;
-      else if (s < 0.16 && v >= 0.32 && v <= 0.72) greyMetallicCount++;
+      else if (s < 0.16 && v >= 0.32 && v <= 0.73) greyMetallicCount++;
 
+      if (b > r + 5) coolTintCount++;
       if (s > 0.45 && v > 0.30) colorfulCount++;
     }
   }
@@ -332,6 +333,7 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
     whiteRatio: whiteCount / denom,
     blueRatio: blueCount / denom,
     greyMetallicRatio: greyMetallicCount / denom,
+    coolTintRatio: coolTintCount / denom,
     colorfulRatio: colorfulCount / denom,
     meanSat: satSum / denom,
     meanVal: valSum / denom,
@@ -499,6 +501,8 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
       // Klasifikasi blob berdasarkan fitur warna & bentuk nyata
       let classId = null;
       let conf = 0.82;
+      const isElongatedBottleShape = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
+      const hasBottleTint = stats.blueRatio > 0.015 || stats.coolTintRatio > 0.25;
 
       if (stats.greenRatio > 0.28) {
         classId = "sampah_organik";
@@ -506,12 +510,12 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
       } else if (stats.redRatio > 0.22 || stats.pinkRatio > 0.22 || stats.blackRatio > 0.35) {
         classId = "kantong_plastik";
         conf = Math.min(0.96, 0.80 + Math.max(stats.redRatio, stats.pinkRatio, stats.blackRatio) * 0.25);
-      } else if (stats.whiteRatio > 0.55 && stats.meanSat < 0.14 && stats.aspectRatio < 1.8) {
+      } else if (isElongatedBottleShape && (hasBottleTint || stats.whiteRatio > 0.20)) {
+        classId = "botol_plastik";
+        conf = Math.min(0.93, 0.80 + (stats.blueRatio * 0.8) + (stats.coolTintRatio * 0.15));
+      } else if (stats.whiteRatio > 0.52 && stats.meanSat < 0.14 && stats.blueRatio < 0.02 && stats.coolTintRatio < 0.30) {
         classId = "styrofoam";
         conf = Math.min(0.92, 0.76 + stats.whiteRatio * 0.2);
-      } else if (stats.aspectRatio >= 1.45 && (stats.blueRatio > 0.04 || stats.whiteRatio > 0.20)) {
-        classId = "botol_plastik";
-        conf = 0.84;
       } else if (stats.greyMetallicRatio > 0.45 && stats.aspectRatio >= 1.1 && stats.aspectRatio <= 2.3) {
         classId = "kaleng_logam";
         conf = 0.81;
