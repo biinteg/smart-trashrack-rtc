@@ -93,7 +93,7 @@ Hasil pelatihan (bobot terbaik) otomatis disimpan di `models/weights/best_sampah
 
 ---
 
-## 🧪 Menjalankan Unit Test
+## Menjalankan Unit Test
 Pastikan logika detektor dan kalkulator 6 kelas berjalan dengan baik:
 ```bash
 pytest tests/
