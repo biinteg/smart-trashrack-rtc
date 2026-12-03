@@ -17,7 +17,7 @@ const stats = {
 assert.equal(mapClass("bottle", stats), null, "bahan botol yang tidak jelas tidak boleh disebut plastik");
 assert.equal(mapClass("bottle", { ...stats, blueRatio: 0.3 }), "botol_plastik");
 assert.equal(mapClass("wine glass", stats), null, "gelas kaca bukan botol plastik");
-assert.equal(mapClass("banana", stats), null, "buah bukan sampah organik pada saringan");
+assert.equal(mapClass("banana", stats), "sampah_organik", "pisang termasuk sampah organik");
 assert.equal(mapClass("book", { ...stats, colorfulRatio: 0.8 }), null, "buku bukan sachet");
 assert.equal(mapClass("handbag", stats), null, "tas tidak otomatis kantong plastik");
 assert.equal(mapClass("potted plant", stats), "sampah_organik");

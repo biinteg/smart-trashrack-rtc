@@ -409,7 +409,7 @@ function mapCocoToProposalClass(cocoClass, stats) {
   if (cls === "handbag" && stats.fgRatio > 0.55 && stats.colorfulRatio > 0.25) return "kantong_plastik";
 
   // Organik / tanaman
-  if (cls === "potted plant") {
+  if (["banana", "apple", "orange", "broccoli", "carrot", "potted plant"].includes(cls)) {
     return "sampah_organik";
   }
 
@@ -431,6 +431,29 @@ function boxOverlapRatio(boxA, boxB) {
 }
 
 // Segmentasi objek foreground berbasis Connected Components (menangkap plastik/daun yang terlewat COCO-SSD)
+function resemblesBanana(data, pixels, stride, left, top, width, height) {
+  // Periksa warna dan kelengkungan garis tengah pada sumbu terpanjang.
+  const horizontal = width >= height;
+  const length = Math.max(width, height);
+  const breadth = Math.min(width, height);
+  const sums = [0, 0, 0];
+  const counts = [0, 0, 0];
+  let yellow = 0;
+  for (const pixel of pixels) {
+    const offset = pixel * 4;
+    const { h, s, v } = rgbToHsv(data[offset], data[offset + 1], data[offset + 2]);
+    if (h >= 36 && h <= 65 && s > 0.35 && v > 0.45) yellow++;
+    const x = pixel % stride - left;
+    const y = Math.floor(pixel / stride) - top;
+    const bucket = Math.floor(3 * (horizontal ? x : y) / length);
+    sums[bucket] += horizontal ? y : x;
+    counts[bucket]++;
+  }
+  if (yellow < pixels.length * 0.58 || counts.includes(0)) return false;
+  const [a, b, c] = sums.map((sum, i) => sum / counts[i]);
+  return Math.abs(b - (a + c) / 2) > breadth * 0.10;
+}
+
 function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColors) {
   const visited = new Uint8Array(sW * sH);
   const mask = new Uint8Array(sW * sH);
@@ -524,7 +547,9 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
       const isElongatedBottleShape = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
       const hasBottleTint = stats.blueRatio > 0.015 || stats.coolTintRatio > 0.25;
 
-      if (!isElongatedBottleShape && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
+      if (resemblesBanana(data, queue, sW, minX, minY, bw, bh)) {
+        classId = "sampah_organik";
+      } else if (!isElongatedBottleShape && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
         classId = "sampah_organik";
       } else if ((stats.redRatio > 0.45 || stats.pinkRatio > 0.45) && stats.fgRatio > 0.65) {
         classId = "kantong_plastik";
