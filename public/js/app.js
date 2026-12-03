@@ -476,6 +476,32 @@ function resemblesBanana(data, pixels, stride, left, top, width, height) {
   return Math.abs(b - (a + c) / 2) > breadth * 0.10;
 }
 
+function classifyWasteShape(data, pixels, stride, left, top, width, height, stats) {
+  const fill = pixels.length / (width * height);
+  const upper = [0, 0, 0];
+  let warm = 0;
+  for (const pixel of pixels) {
+    const x = (pixel % stride - left) / width;
+    const y = (Math.floor(pixel / stride) - top) / height;
+    if (y < 0.22) upper[Math.floor(x * 3)]++;
+    const i = pixel * 4;
+    const { h, s, v } = rgbToHsv(data[i], data[i + 1], data[i + 2]);
+    if (h >= 32 && h <= 62 && s > 0.28 && v > 0.65) warm++;
+  }
+  // Dua pegangan terpisah di bagian atas dan badan kantong yang penuh.
+  const smallerHandle = Math.min(upper[0], upper[2]);
+  if (smallerHandle > pixels.length * 0.018 && upper[1] < smallerHandle * 0.35 &&
+      fill > 0.60 && height > width * 0.8) return "kantong_plastik";
+  // Daging buah terang dengan siluet memanjang atau tidak beraturan.
+  if (warm > pixels.length * 0.55 && fill < 0.72 &&
+      (width > height * 1.65 || height > width * 1.15)) return "sampah_organik";
+  // Permukaan kaleng memiliki pantulan terang dan bagian gelap dengan sedikit warna pekat.
+  if (stats.colorfulRatio < 0.09 && stats.whiteRatio > 0.06 &&
+      stats.blackRatio > 0.015 && stats.greyMetallicRatio + stats.blackRatio > 0.10 &&
+      fill > 0.36) return "kaleng_logam";
+  return null;
+}
+
 function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColors) {
   const visited = new Uint8Array(sW * sH);
   const mask = new Uint8Array(sW * sH);
@@ -512,7 +538,7 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
 
   // BFS Connected Components
   const blobs = [];
-  const minBlobPixels = Math.floor(sW * sH * 0.015); // Minimal 1.5% dari luas citra
+  const minBlobPixels = Math.max(24, Math.floor(sW * sH * 0.004));
 
   for (let y = 0; y < sH; y++) {
     for (let x = 0; x < sW; x++) {
@@ -569,7 +595,10 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
       const isElongatedBottleShape = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
       const hasBottleTint = stats.blueRatio > 0.015 || stats.coolTintRatio > 0.25;
 
-      if (resemblesBanana(data, queue, sW, minX, minY, bw, bh)) {
+      const shapeClass = classifyWasteShape(data, queue, sW, minX, minY, bw, bh, stats);
+      if (shapeClass) {
+        classId = shapeClass;
+      } else if (resemblesBanana(data, queue, sW, minX, minY, bw, bh)) {
         classId = "sampah_organik";
       } else if (!isElongatedBottleShape && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
         classId = "sampah_organik";
@@ -633,8 +662,8 @@ async function runAnalysis() {
     ctx.drawImage(currentImage, 0, 0, w, h);
 
     // Siapkan canvas downscaled untuk analisis piksel & background
-    const sW = 160;
-    const sH = 120;
+    const sW = 320;
+    const sH = 240;
     const sampleCanvas = document.createElement("canvas");
     sampleCanvas.width = sW;
     sampleCanvas.height = sH;
