@@ -1,11 +1,11 @@
-# 🌊 Smart Trashrack RTC (Real-Time Monitoring)
+# Smart Trashrack RTC (Real-Time Monitoring)
 ### Implementasi Algoritma YOLO pada ESP32-CAM untuk Deteksi dan Klasifikasi Sampah Sungai secara Real-Time
 
 Sistem cerdas pemantauan tumpukan sampah sungai pada saringan pintu air (*trash rack*) berbasis **Computer Vision (YOLO)** dan sensor visual **ESP32-CAM (OV2640)**. Dilengkapi antarmuka web modern yang dideploy di **Vercel** (`https://smart-trashrack-rtc-umber.vercel.app`).
 
 ---
 
-## 🎯 6 Kelas Sampah yang Dideteksi
+## 6 Kelas Sampah yang Dideteksi
 
 | No | Kelas | Kategori | Ciri Visual / Contoh |
 |:---|:---|:---|:---|
@@ -20,13 +20,13 @@ Sistem cerdas pemantauan tumpukan sampah sungai pada saringan pintu air (*trash 
 
 ---
 
-## ⚡ Deployment Web Vercel
+## Deployment Web Vercel
 Aplikasi web pemantau saringan pintu air telah aktif dan dapat diakses publik:
-👉 **[smart-trashrack-rtc-umber.vercel.app](https://smart-trashrack-rtc-umber.vercel.app)**
+**[smart-trashrack-rtc-umber.vercel.app](https://smart-trashrack-rtc-umber.vercel.app)**
 
 ---
 
-## 📁 Struktur Direktori Standar Proyek
+## Struktur Direktori Standar Proyek
 
 ```text
 smart-trashrack-rtc/
@@ -76,7 +76,7 @@ smart-trashrack-rtc/
 
 ---
 
-## 📸 Pengumpulan Dataset dari ESP32-CAM (Kode 3.1)
+## Pengumpulan Dataset dari ESP32-CAM 
 Jalankan skrip ini untuk mengoleksi foto lapangan secara otomatis dari ESP32-CAM ke folder `data/raw/`:
 ```bash
 python scripts/collect_dataset.py --ip 192.168.1.50 --interval 3
@@ -84,7 +84,7 @@ python scripts/collect_dataset.py --ip 192.168.1.50 --interval 3
 
 ---
 
-## 🚀 Pelatihan Model YOLO (Transfer Learning - Kode 3.2)
+## Pelatihan Model YOLO (Transfer Learning)
 Gunakan skrip ini di Google Colab (GPU T4) atau server lokal ber-GPU:
 ```bash
 python scripts/train_yolo.py --data data/data.yaml --model yolo26n.pt --epochs 150 --batch 16
