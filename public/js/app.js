@@ -4,6 +4,8 @@ let currentFileName = "";
 let lastAnalysisResult = null;
 let aiModel = null;
 let aiModelLoadPromise = null;
+let currentImageUrl = null;
+let imageSelectionId = 0;
 const STORAGE_KEY = "smart_trashrack_logs";
 
 // 6 Kelas Resmi sesuai Proposal Penelitian (Tabel 2.2)
@@ -59,15 +61,23 @@ const statLastCheck = document.getElementById("statLastCheck");
 document.addEventListener("DOMContentLoaded", () => {
   setupEventListeners();
   loadLogs();
-  aiModelLoadPromise = loadAIModel();
+  aiModelStatus.textContent = "Model AI dimuat saat gambar dipilih";
 });
 
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
 async function loadAIModel() {
-  if (typeof cocoSsd === "undefined") {
-    updateModelBadge("fallback");
-    return null;
-  }
   try {
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs");
+    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd");
     aiModel = await cocoSsd.load({ base: "mobilenet_v2" });
     updateModelBadge("ready");
     return aiModel;
@@ -76,6 +86,10 @@ async function loadAIModel() {
     updateModelBadge("fallback");
     return null;
   }
+}
+
+function prepareAIModel() {
+  if (!aiModelLoadPromise) aiModelLoadPromise = loadAIModel();
 }
 
 function updateModelBadge(state) {
@@ -130,23 +144,36 @@ function handleFileSelect(e) {
 }
 
 function handleImage(file) {
+  if (!file.type.startsWith("image/")) return;
+  const selectionId = ++imageSelectionId;
+  btnAnalyze.disabled = true;
+  currentImage = null;
   currentFileName = file.name;
   selectedFileName.textContent = `Citra terpilih: ${file.name}`;
   selectedFileName.classList.remove("hidden");
 
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const img = new Image();
-    img.onload = () => {
-      currentImage = img;
-      btnAnalyze.disabled = false;
-    };
-    img.src = event.target.result;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    if (selectionId !== imageSelectionId) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+    if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+    currentImageUrl = url;
+    currentImage = img;
+    btnAnalyze.disabled = false;
+    prepareAIModel();
   };
-  reader.readAsDataURL(file);
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (selectionId === imageSelectionId) selectedFileName.textContent = "Gambar tidak dapat dibuka. Pilih JPG atau PNG yang valid.";
+  };
+  img.src = url;
 }
 
 function generateSyntheticSample() {
+  ++imageSelectionId;
   const canvas = document.createElement("canvas");
   canvas.width = 640;
   canvas.height = 480;
@@ -204,6 +231,7 @@ function generateSyntheticSample() {
     selectedFileName.textContent = "Menggunakan: Citra Sintetis Saringan Pintu Air (ESP32-CAM 640x480)";
     selectedFileName.classList.remove("hidden");
     btnAnalyze.disabled = false;
+    prepareAIModel();
     runAnalysis();
   };
   img.src = canvas.toDataURL("image/jpeg");
@@ -354,45 +382,38 @@ function mapCocoToProposalClass(cocoClass, stats) {
   if (ignoredClasses.includes(cls)) return null;
 
   // Botol terdeteksi oleh neural network
-  if (cls === "bottle" || cls === "wine glass" || cls === "vase") {
+  if (cls === "bottle") {
     // Jika berwarna abu-abu logam pekat tanpa unsur biru/transparan -> kaleng_logam
     if (stats.greyMetallicRatio > 0.58 && stats.blueRatio < 0.03 && stats.aspectRatio < 2.2) {
       return "kaleng_logam";
     }
-    return "botol_plastik";
+    // COCO hanya mengenali bentuk botol, bukan bahannya. Hindari menamai kaca sebagai plastik.
+    if (stats.blueRatio > 0.06 || stats.coolTintRatio > 0.34) return "botol_plastik";
+    return null;
   }
 
   // Gelas / cup
   if (cls === "cup") {
     if (stats.whiteRatio > 0.55 && stats.meanSat < 0.15) return "styrofoam";
     if (stats.greyMetallicRatio > 0.50) return "kaleng_logam";
-    return "botol_plastik";
+    return null;
   }
 
   // Mangkuk / wadah makanan
   if (cls === "bowl") {
     if (stats.whiteRatio > 0.45 && stats.meanSat < 0.18) return "styrofoam";
-    return "kemasan_sachet";
+    return null;
   }
 
   // Tas / gumpalan plastik sering dikenali COCO-SSD sebagai handbag/backpack/suitcase
-  if (cls === "handbag" || cls === "backpack" || cls === "suitcase" || cls === "umbrella") {
-    if (stats.greenRatio > 0.35) return "sampah_organik";
-    return "kantong_plastik";
-  }
+  if (cls === "handbag" && stats.fgRatio > 0.55 && stats.colorfulRatio > 0.25) return "kantong_plastik";
 
   // Organik / tanaman
-  if (cls === "potted plant" || cls === "broccoli" || cls === "banana" || cls === "apple" || cls === "orange") {
+  if (cls === "potted plant") {
     return "sampah_organik";
   }
 
   // Kemasan pipih / sachet (sering dikenali sebagai book / remote / cell phone / kite)
-  if (cls === "book" || cls === "cell phone" || cls === "remote" || cls === "kite") {
-    if (stats.whiteRatio > 0.60 && stats.meanSat < 0.12) return "styrofoam";
-    if (stats.colorfulRatio > 0.28) return "kemasan_sachet";
-    return "kantong_plastik";
-  }
-
   return null;
 }
 
@@ -500,31 +521,15 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
 
       // Klasifikasi blob berdasarkan fitur warna & bentuk nyata
       let classId = null;
-      let conf = 0.82;
       const isElongatedBottleShape = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
       const hasBottleTint = stats.blueRatio > 0.015 || stats.coolTintRatio > 0.25;
 
-      if (stats.greenRatio > 0.28) {
+      if (!isElongatedBottleShape && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
         classId = "sampah_organik";
-        conf = Math.min(0.95, 0.78 + stats.greenRatio * 0.3);
-      } else if (stats.redRatio > 0.22 || stats.pinkRatio > 0.22 || stats.blackRatio > 0.35) {
+      } else if ((stats.redRatio > 0.45 || stats.pinkRatio > 0.45) && stats.fgRatio > 0.65) {
         classId = "kantong_plastik";
-        conf = Math.min(0.96, 0.80 + Math.max(stats.redRatio, stats.pinkRatio, stats.blackRatio) * 0.25);
-      } else if (isElongatedBottleShape && (hasBottleTint || stats.whiteRatio > 0.20)) {
+      } else if (isElongatedBottleShape && hasBottleTint && stats.blueRatio > 0.06) {
         classId = "botol_plastik";
-        conf = Math.min(0.93, 0.80 + (stats.blueRatio * 0.8) + (stats.coolTintRatio * 0.15));
-      } else if (stats.whiteRatio > 0.52 && stats.meanSat < 0.14 && stats.blueRatio < 0.02 && stats.coolTintRatio < 0.30) {
-        classId = "styrofoam";
-        conf = Math.min(0.92, 0.76 + stats.whiteRatio * 0.2);
-      } else if (stats.greyMetallicRatio > 0.45 && stats.aspectRatio >= 1.1 && stats.aspectRatio <= 2.3) {
-        classId = "kaleng_logam";
-        conf = 0.81;
-      } else if (stats.colorfulRatio > 0.35 && (bw * bh) < (sW * sH * 0.10)) {
-        classId = "kemasan_sachet";
-        conf = 0.80;
-      } else if (stats.meanSat > 0.22) {
-        classId = "kantong_plastik";
-        conf = 0.79;
       }
 
       if (!classId) continue;
@@ -534,8 +539,7 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
         y: Math.round((minY / sH) * fullH),
         w: Math.round((bw / sW) * fullW),
         h: Math.round((bh / sH) * fullH),
-        classId,
-        confidence: conf
+        classId
       };
 
       // Cek agar tidak tumpang tindih dengan existingBoxes
@@ -551,7 +555,7 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
 
 // ==================== PROSES DETEKSI HYBRID UTAMA ====================
 
-const ANALYZE_BTN_HTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Jalankan Deteksi YOLO &amp; Klasifikasi Sampah`;
+const ANALYZE_BTN_HTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Jalankan Deteksi &amp; Klasifikasi Sampah`;
 const ANALYZE_LOADING_HTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Menjalankan Inferensi Neural Network &amp; CV...`;
 
 async function runAnalysis() {
@@ -620,8 +624,7 @@ async function runAnalysis() {
           y: Math.max(2, Math.round(by)),
           w: Math.min(w - 4, Math.round(bw)),
           h: Math.min(h - 4, Math.round(bh)),
-          classId: mappedClass,
-          confidence: pred.score
+          classId: mappedClass
         };
 
         // Deduplikasi NMS sederhana untuk deteksi dari Neural Network
@@ -650,8 +653,8 @@ async function runAnalysis() {
       if (!cls) continue;
 
       classCounts[cls.id]++;
-      const { x, y, w: bw, h: bh, confidence } = det;
-      const label = `${cls.name} ${(confidence * 100).toFixed(0)}%`;
+      const { x, y, w: bw, h: bh } = det;
+      const label = cls.name;
 
       // Gambar kotak anotasi
       ctx.fillStyle = cls.rgba;
