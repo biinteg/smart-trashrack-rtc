@@ -39,7 +39,6 @@ const countOrganic = document.getElementById("countOrganic");
 const metricInorganic = document.getElementById("metricInorganic");
 const countInorganic = document.getElementById("countInorganic");
 const metricTotal = document.getElementById("metricTotal");
-const metricStatus = document.getElementById("metricStatus");
 const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
 const classBreakdownContainer = document.getElementById("classBreakdownContainer");
@@ -388,7 +387,7 @@ function mapCocoToProposalClass(cocoClass, stats) {
       return "kaleng_logam";
     }
     // COCO hanya mengenali bentuk botol, bukan bahannya. Hindari menamai kaca sebagai plastik.
-    if (stats.blueRatio > 0.06 || stats.coolTintRatio > 0.34) return "botol_plastik";
+    if (stats.blueRatio > 0.06 || stats.coolTintRatio > 0.34 || hasClearLabeledBody(stats)) return "botol_plastik";
     return null;
   }
 
@@ -418,6 +417,29 @@ function mapCocoToProposalClass(cocoClass, stats) {
 }
 
 // Hitung rasio overlap (irisan terhadap luas kotak kandidat)
+function hasClearLabeledBody(stats) {
+  return stats.whiteRatio > 0.16 && stats.colorfulRatio > 0.08 &&
+    stats.colorfulRatio < 0.65 && stats.greyMetallicRatio < 0.35;
+}
+
+// Ukur pemanjangan komponen sepanjang sumbu utamanya, termasuk objek diagonal.
+function isSlenderComponent(pixels, stride, scaleX, scaleY) {
+  let xx = 0, yy = 0, xy = 0, meanX = 0, meanY = 0, count = 0;
+  for (const pixel of pixels) {
+    const x = (pixel % stride) / scaleX;
+    const y = Math.floor(pixel / stride) / scaleY;
+    const dx = x - meanX, dy = y - meanY;
+    count++;
+    meanX += dx / count;
+    meanY += dy / count;
+    xx += dx * (x - meanX);
+    yy += dy * (y - meanY);
+    xy += dx * (y - meanY);
+  }
+  const spread = Math.hypot(xx - yy, 2 * xy);
+  return xx + yy + spread > 3.2 * (xx + yy - spread);
+}
+
 function boxOverlapRatio(boxA, boxB) {
   const x1 = Math.max(boxA.x, boxB.x);
   const y1 = Math.max(boxA.y, boxB.y);
@@ -553,7 +575,8 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
         classId = "sampah_organik";
       } else if ((stats.redRatio > 0.45 || stats.pinkRatio > 0.45) && stats.fgRatio > 0.65) {
         classId = "kantong_plastik";
-      } else if (isElongatedBottleShape && hasBottleTint && stats.blueRatio > 0.06) {
+      } else if ((isElongatedBottleShape && hasBottleTint && stats.blueRatio > 0.06) ||
+          (hasClearLabeledBody(stats) && isSlenderComponent(queue, sW, scaleX, scaleY))) {
         classId = "botol_plastik";
       }
 
@@ -758,7 +781,6 @@ function renderResults(res) {
   metricInorganic.textContent = `${res.inorganicPct}%`;
   countInorganic.textContent = `${res.inorganicCount} objek`;
   metricTotal.textContent = `${res.totalPct}%`;
-  metricStatus.textContent = res.status;
   progressText.textContent = `${res.totalPct}%`;
   progressBar.style.width = `${res.totalPct}%`;
 
@@ -769,21 +791,18 @@ function renderResults(res) {
     statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#1D7A22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
     statusTitle.textContent = `STATUS: NORMAL (Aliran Sungai Bersih - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Kapasitas saringan air masih optimal. Aliran air berjalan lancar tanpa hambatan.";
-    metricStatus.className = "text-2xl font-extrabold text-[#1D7A22]";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#46C81E]";
   } else if (res.status === "WASPADA") {
     statusBanner.classList.add("bg-[#FFF0C2]", "border-[#F59E0B]/30", "text-[#78350F]");
     statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#D97706]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
     statusTitle.textContent = `STATUS: WASPADA (Sampah Mulai Menumpuk - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah terdeteksi signifikan pada saringan. Disarankan memantau pintu air.";
-    metricStatus.className = "text-2xl font-extrabold text-[#92400E]";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#F59E0B]";
   } else {
     statusBanner.classList.add("bg-[#FDE1D7]", "border-[#EF4444]/30", "text-[#7F1D1D]");
     statusIcon.innerHTML = `<svg class="w-6 h-6 text-[#B91C1C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`;
     statusTitle.textContent = `STATUS: BAHAYA (Penyumbatan Kritis - ${res.totalPct}% Tutupan)`;
     statusDesc.textContent = "Timbunan sampah melebihi ambang batas! Berpotensi memicu luapan air. Segera lakukan pembersihan!";
-    metricStatus.className = "text-2xl font-extrabold text-[#B91C1C]";
     progressBar.className = "h-full rounded-full transition-all duration-700 bg-[#EF4444]";
   }
 

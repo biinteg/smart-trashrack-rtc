@@ -4,7 +4,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync("public/js/app.js", "utf8");
 const start = source.indexOf("function mapCocoToProposalClass(");
-const end = source.indexOf("// Hitung rasio overlap", start);
+const end = source.indexOf("function isSlenderComponent", start);
 assert.ok(start >= 0 && end > start);
 const mapClass = vm.runInNewContext(`${source.slice(start, end)}; mapCocoToProposalClass`);
 
