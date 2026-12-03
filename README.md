@@ -5,7 +5,7 @@ Sistem cerdas pemantauan tumpukan sampah sungai pada saringan pintu air (*trash 
 
 ---
 
-## 🎯 6 Kelas Sampah yang Dideteksi (Tabel 2.2 Proposal)
+## 🎯 6 Kelas Sampah yang Dideteksi
 
 | No | Kelas | Kategori | Ciri Visual / Contoh |
 |:---|:---|:---|:---|
