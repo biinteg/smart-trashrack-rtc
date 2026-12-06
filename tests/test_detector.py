@@ -38,5 +38,5 @@ def test_calculate_box_area():
 def test_determine_status():
     analyzer = RackAnalyzer(normal_thresh=30.0, warning_thresh=70.0)
     assert analyzer.determine_status(15.0) == "NORMAL"
-    assert analyzer.determine_status(50.0) == "WARNING"
-    assert analyzer.determine_status(85.0) == "CRITICAL"
+    assert analyzer.determine_status(50.0) == "WASPADA"
+    assert analyzer.determine_status(85.0) == "BAHAYA"

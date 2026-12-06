@@ -2,6 +2,16 @@ import os
 from typing import List, Dict, Any
 import numpy as np
 
+PROJECT_CLASSES = {"botol_plastik", "kantong_plastik", "styrofoam", "kaleng_logam", "sampah_organik", "kemasan_sachet"}
+
+# ponytail: pemetaan kasar nama COCO -> 6 kelas (tanpa analisis warna seperti di web). Ganti dengan best_sampah.pt hasil latihan.
+COCO_TO_PROJECT = {
+    "bottle": "botol_plastik", "handbag": "kantong_plastik",
+    "banana": "sampah_organik", "apple": "sampah_organik", "orange": "sampah_organik",
+    "broccoli": "sampah_organik", "carrot": "sampah_organik", "potted plant": "sampah_organik",
+}
+
+
 class TrashDetector:
     """Modul detektor sampah berbasis YOLO."""
 
@@ -55,7 +65,10 @@ class TrashDetector:
                 xyxy = box.xyxy[0].tolist()
                 conf = float(box.conf[0])
                 cls_id = int(box.cls[0])
-                cls_name = names.get(cls_id, str(cls_id))
+                raw_name = names.get(cls_id, str(cls_id))
+                cls_name = raw_name if raw_name in PROJECT_CLASSES else COCO_TO_PROJECT.get(raw_name)
+                if cls_name is None:
+                    continue  # bukan sampah (person, bed, dll)
                 
                 detections.append({
                     "box": xyxy,

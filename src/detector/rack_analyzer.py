@@ -62,6 +62,6 @@ class RackAnalyzer:
         if percentage < self.normal_thresh:
             return "NORMAL"
         elif percentage < self.warning_thresh:
-            return "WARNING"
+            return "WASPADA"
         else:
-            return "CRITICAL"
+            return "BAHAYA"

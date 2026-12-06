@@ -124,6 +124,7 @@ function setupEventListeners() {
   });
 
   btnSample.addEventListener("click", generateSyntheticSample);
+  document.getElementById("btnCamera").addEventListener("click", toggleCamera);
   btnAnalyze.addEventListener("click", runAnalysis);
   btnSaveLog.addEventListener("click", saveCurrentLog);
   btnExportCSV.addEventListener("click", exportCSV);
@@ -986,4 +987,109 @@ function exportCSV() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+}
+
+// ===== Kamera langsung (getUserMedia + COCO-SSD, semua di browser) =====
+let liveStream = null;
+let liveRunning = false;
+
+async function toggleCamera() {
+  const btn = document.getElementById("btnCamera");
+  const status = document.getElementById("liveStatus");
+  if (liveRunning) return stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    status.textContent = "Browser ini tidak mendukung akses kamera (butuh HTTPS).";
+    status.classList.remove("hidden");
+    return;
+  }
+  try {
+    status.textContent = "Meminta izin kamera...";
+    status.classList.remove("hidden");
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (err) {
+    status.textContent = err.name === "NotAllowedError" ? "Izin kamera ditolak. Izinkan kamera di pengaturan situs." : `Kamera tidak bisa dibuka: ${err.name}`;
+    return;
+  }
+  const video = document.getElementById("liveVideo");
+  video.srcObject = liveStream;
+  document.getElementById("liveBox").classList.remove("hidden");
+  btn.textContent = "Matikan Kamera";
+  liveRunning = true;
+  status.textContent = "Memuat model AI...";
+  prepareAIModel();
+  await aiModelLoadPromise;
+  if (!aiModel) {
+    status.textContent = "Model AI gagal dimuat. Periksa koneksi internet.";
+    return stopCamera(true);
+  }
+  await video.play().catch(() => {});
+  liveLoop();
+}
+
+function stopCamera(keepStatus) {
+  liveRunning = false;
+  if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+  liveStream = null;
+  document.getElementById("liveVideo").srcObject = null;
+  document.getElementById("liveBox").classList.add("hidden");
+  document.getElementById("btnCamera").textContent = "Aktifkan Kamera";
+  if (!keepStatus) document.getElementById("liveStatus").classList.add("hidden");
+}
+
+async function liveLoop() {
+  const video = document.getElementById("liveVideo");
+  const canvas = document.getElementById("liveCanvas");
+  const status = document.getElementById("liveStatus");
+  const ctx = canvas.getContext("2d");
+  const sW = 320, sH = 240;
+  const sample = document.createElement("canvas");
+  sample.width = sW; sample.height = sH;
+  const sCtx = sample.getContext("2d", { willReadFrequently: true });
+  let last = performance.now();
+
+  while (liveRunning) {
+    const w = video.videoWidth, h = video.videoHeight;
+    if (!w || !h) { await new Promise(r => setTimeout(r, 100)); continue; }
+    if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
+    try {
+      sCtx.drawImage(video, 0, 0, sW, sH);
+      const imgData = sCtx.getImageData(0, 0, sW, sH).data;
+      const bgColors = estimateBorderBackground(imgData, sW, sH);
+      const preds = await aiModel.detect(video, 20, 0.28);
+      const dets = [];
+      for (const p of preds) {
+        const [bx, by, bw, bh] = p.bbox;
+        const stats = analyzeBoxPixels(imgData, sW, sH, (bx / w) * sW, (by / h) * sH, (bw / w) * sW, (bh / h) * sH, bgColors);
+        const classId = mapCocoToProposalClass(p.class, stats);
+        if (!classId) continue;
+        const d = { x: bx, y: by, w: bw, h: bh, classId };
+        if (!dets.some(o => o.classId === classId && boxOverlapRatio(o, d) > 0.55)) dets.push(d);
+      }
+      ctx.clearRect(0, 0, w, h);
+      let area = 0;
+      ctx.lineWidth = 3;
+      ctx.font = "bold 14px sans-serif";
+      for (const d of dets) {
+        const cls = PROPOSAL_CLASSES.find(c => c.id === d.classId);
+        ctx.strokeStyle = cls.color;
+        ctx.strokeRect(d.x, d.y, d.w, d.h);
+        const tw = ctx.measureText(cls.name).width + 10;
+        const ly = d.y >= 22 ? d.y - 22 : d.y + 2;
+        ctx.fillStyle = cls.color;
+        ctx.fillRect(d.x, ly, tw, 20);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(cls.name, d.x + 5, ly + 15);
+        area += d.w * d.h;
+      }
+      const pct = Math.min(100, Math.round((area / (w * h)) * 1000) / 10);
+      const st = pct >= 70 ? "BAHAYA" : pct >= 30 ? "WASPADA" : "NORMAL";
+      const now = performance.now();
+      status.textContent = `${st} | tutupan ${pct}% | ${dets.length} objek | ${(1000 / (now - last)).toFixed(1)} FPS`;
+      last = now;
+    } catch (err) {
+      console.warn("Loop kamera:", err);
+      await new Promise(r => setTimeout(r, 500));
+    }
+    await new Promise(r => requestAnimationFrame(r));
+  }
 }

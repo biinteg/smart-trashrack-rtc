@@ -55,8 +55,11 @@ rack:
       - [0.1, 0.9]
   thresholds:
     normal: 30.0   # 0% - 29.9% : NORMAL (Aliran Bersih)
-    warning: 70.0  # 30% - 69.9% : WASPADA (Sampah Menumpuk)
-    critical: 70.0 # >= 70% : BAHAYA (Kritis, Pembersihan Segera)
+    warning: 70.0  # 30% - 69.9% : WASPADA; >= 70% : BAHAYA (Kritis, Pembersihan Segera)
 
 database:
   path: "database/logs.db"
+
+# Sumber kamera: 0 = webcam bawaan, atau URL stream/RTSP
+camera:
+  default_source: 0

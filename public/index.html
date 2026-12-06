@@ -248,6 +248,22 @@
           </button>
         </div>
 
+        <!-- Kamera Langsung (browser) -->
+        <div class="pt-6 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Kamera Langsung</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Deteksi real-time dari kamera perangkat ini. Video tidak dikirim ke server.</p>
+            </div>
+            <button id="btnCamera" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-[#3366FF] hover:bg-[#254EDA] text-white transition">Aktifkan Kamera</button>
+          </div>
+          <p id="liveStatus" class="text-xs font-mono text-slate-600 hidden"></p>
+          <div id="liveBox" class="relative rounded-2xl overflow-hidden bg-slate-900 hidden">
+            <video id="liveVideo" class="w-full h-auto block" autoplay playsinline muted></video>
+            <canvas id="liveCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          </div>
+        </div>
+
         <!-- Preview and Results Area (Hidden Initially) -->
         <div id="resultsSection" class="pt-6 border-t border-slate-100 space-y-6 hidden">
 
