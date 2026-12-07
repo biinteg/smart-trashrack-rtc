@@ -1,4 +1,5 @@
 import os
+import warnings
 from typing import List, Dict, Any
 import numpy as np
 
@@ -8,9 +9,9 @@ PROJECT_CLASSES = {"botol_plastik", "kantong_plastik", "styrofoam", "kaleng_loga
 # ponytail: pemetaan kasar nama COCO -> 6 kelas (tanpa analisis warna seperti di web). Ganti dengan best_sampah.pt hasil latihan.
 COCO_TO_PROJECT = {
     "bottle": "botol_plastik", "handbag": "kantong_plastik",
-    "cup": "gelas_plastik", "wine glass": "kaca", "bowl": "wadah_makanan", "book": "kertas_kardus",
+    "cup": "gelas_plastik", "wine glass": "kaca", "bowl": "wadah_makanan",
     "banana": "sampah_organik", "apple": "sampah_organik", "orange": "sampah_organik",
-    "broccoli": "sampah_organik", "carrot": "sampah_organik", "potted plant": "sampah_organik",
+    "broccoli": "sampah_organik", "carrot": "sampah_organik",
 }
 
 
@@ -22,6 +23,7 @@ class TrashDetector:
         self.conf_thresh = conf_thresh
         self.iou_thresh = iou_thresh
         self.model = None
+        self.using_fallback = False
         self._load_model()
 
     def _load_model(self):
@@ -31,7 +33,9 @@ class TrashDetector:
             if os.path.exists(self.model_path):
                 self.model = YOLO(self.model_path)
             else:
-                print(f"[WARNING] Model di '{self.model_path}' tidak ditemukan. Menggunakan fallback 'yolov8n.pt'.")
+                warnings.warn(f"Model '{self.model_path}' tidak ditemukan. Fallback ke 'yolov8n.pt' (COCO): "
+                              "hanya pemetaan kasar, hasil TIDAK akurat untuk sampah. Latih/pasang best.pt.", RuntimeWarning, stacklevel=2)
+                self.using_fallback = True
                 self.model = YOLO("yolov8n.pt")
         except ImportError:
             raise ImportError("Library 'ultralytics' belum terinstall. Jalankan 'pip install ultralytics'.")

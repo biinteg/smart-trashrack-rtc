@@ -324,7 +324,7 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
   let fgCount = 0;
   let redCount = 0, pinkCount = 0, blackCount = 0, greenCount = 0;
   let whiteCount = 0, blueCount = 0, colorfulCount = 0, greyMetallicCount = 0, coolTintCount = 0;
-  let satSum = 0, valSum = 0;
+  let satSum = 0, valSum = 0, brownCount = 0;
 
   for (let y = y1; y <= y2; y++) {
     for (let x = x1; x <= x2; x++) {
@@ -347,6 +347,8 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
       else if (h >= 185 && h <= 245 && s > 0.35) blueCount++;
       else if (s < 0.16 && v >= 0.32 && v <= 0.73) greyMetallicCount++;
 
+      // cokelat/krem (kardus, kertas, kaca cokelat): hue 15-50, saturasi sedang, tidak gelap
+      if (h >= 15 && h <= 50 && s >= 0.2 && s <= 0.75 && v >= 0.25 && v <= 0.9) brownCount++;
       if (b > r + 5) coolTintCount++;
       if (s > 0.45 && v > 0.30) colorfulCount++;
     }
@@ -362,6 +364,7 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
     pinkRatio: pinkCount / denom,
     blackRatio: blackCount / denom,
     greenRatio: greenCount / denom,
+    brownRatio: brownCount / denom,
     whiteRatio: whiteCount / denom,
     blueRatio: blueCount / denom,
     greyMetallicRatio: greyMetallicCount / denom,
@@ -394,14 +397,27 @@ function mapCocoToProposalClass(cocoClass, stats) {
     if (looksMetal && stats.aspectRatio < 2.2) return "kaleng_logam";
     // COCO hanya mengenali bentuk botol, bukan bahannya. Hindari menamai kaca sebagai plastik.
     if (stats.blueRatio > 0.06 || stats.coolTintRatio > 0.34 || hasClearLabeledBody(stats)) return "botol_plastik";
+    // Kaca hanya bila warnanya khas botol kaca (hijau tua / cokelat tua) dan tanpa label putih berwarna:
+    // >45% piksel hijau gelap, atau >60% cokelat dengan kecerahan rata-rata <0.55 (botol bir/kecap).
+    if (stats.greenRatio > 0.45 && stats.meanVal < 0.6) return "kaca";
+    if (stats.brownRatio > 0.6 && stats.meanVal < 0.55) return "kaca";
     return null;
   }
 
-  // Gelas / cup: putih = styrofoam, logam pekat = kaleng, sisanya gelas plastik
+  // Gelas / cup: putih = styrofoam, logam pekat = kaleng; plastik hanya bila ada bukti;
+  // mug keramik tebal dan gelas gelap solid bukan sampah yang dilacak.
   if (cls === "cup") {
     if (stats.whiteRatio > 0.55 && stats.meanSat < 0.15) return "styrofoam";
     if (looksMetal) return "kaleng_logam";
-    return "gelas_plastik";
+    // gelap solid: >50% piksel hitam atau kecerahan rata-rata <0.30
+    if (stats.blackRatio > 0.5 || stats.meanVal < 0.30) return null;
+    // plastik bening memantulkan latar -> semburat dingin >30%
+    if (stats.coolTintRatio > 0.30) return "gelas_plastik";
+    // mug keramik: hampir seluruh kotak terisi (fgRatio >0.92), tanpa semburat dingin
+    if (stats.fgRatio > 0.92) return null;
+    // gelas berwarna cerah: >=15% piksel mencolok, saturasi rata-rata >=0.25, kotak terisi 25-92%
+    if (stats.colorfulRatio >= 0.15 && stats.meanSat >= 0.25 && stats.fgRatio >= 0.25) return "gelas_plastik";
+    return null;
   }
 
   // Gelas kaca / piala
@@ -410,11 +426,13 @@ function mapCocoToProposalClass(cocoClass, stats) {
   // Mangkuk / wadah makanan
   if (cls === "bowl") {
     if (stats.whiteRatio > 0.45 && stats.meanSat < 0.18) return "styrofoam";
-    return "wadah_makanan";
+    // putih/krem pucat (>25% putih, saturasi <0.25) atau kotak terisi padat (>70%)
+    if ((stats.whiteRatio > 0.25 && stats.meanSat < 0.25 && stats.fgRatio > 0.3) || stats.fgRatio > 0.7) return "wadah_makanan";
+    return null;
   }
 
-  // Buku / kertas polos (bukan sachet berwarna mencolok)
-  if (cls === "book" && stats.colorfulRatio < 0.35) return "kertas_kardus";
+  // Buku: kertas/kardus hanya bila dominan cokelat/krem polos (>50% cokelat, tidak mencolok, saturasi <0.6)
+  if (cls === "book" && stats.brownRatio > 0.5 && stats.colorfulRatio < 0.35 && stats.meanSat < 0.6) return "kertas_kardus";
 
   // Tas / gumpalan plastik sering dikenali COCO-SSD sebagai handbag/backpack/suitcase
   if (cls === "handbag" && stats.fgRatio > 0.55 && stats.colorfulRatio > 0.25) return "kantong_plastik";
@@ -647,6 +665,11 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
 const ANALYZE_BTN_HTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Jalankan Deteksi &amp; Klasifikasi Sampah`;
 const ANALYZE_LOADING_HTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Menjalankan Inferensi Neural Network &amp; CV...`;
 
+// Ambang status tutupan (persen) dipakai bersama jalur foto dan kamera langsung
+function statusFromPct(pct) {
+  return pct >= 70 ? "BAHAYA" : pct >= 30 ? "WASPADA" : "NORMAL";
+}
+
 async function runAnalysis() {
   if (!currentImage) return;
 
@@ -780,12 +803,7 @@ async function runAnalysis() {
     const inorgPct = Math.min(100, Math.round((inorgAreaAcc / totalImgArea) * 100 * 10) / 10);
     const totalPct = Math.min(100, Math.round((orgPct + inorgPct) * 10) / 10);
 
-    let status = "NORMAL";
-    if (totalPct >= 70) {
-      status = "BAHAYA";
-    } else if (totalPct >= 30) {
-      status = "WASPADA";
-    }
+    const status = statusFromPct(totalPct);
 
     const totalOrgCount = classCounts["sampah_organik"] || 0;
     const totalInorgCount = finalDetections.length - totalOrgCount;
@@ -1008,7 +1026,12 @@ function exportCSV() {
 // ===== Kamera langsung (getUserMedia + COCO-SSD, semua di browser) =====
 let liveStream = null;
 let liveRunning = false;
+let liveStarting = false;
+let liveSession = 0;
 let liveTracks = [];
+const LIVE_INTERVAL_MS = 125; // ~8 FPS
+const LIVE_VISIBLE_MS = 400;
+const LIVE_DROP_MS = 1500;
 
 function boxIou(a, b) {
   const iw = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
@@ -1018,41 +1041,86 @@ function boxIou(a, b) {
   return inter / (a.w * a.h + b.w * b.h - inter);
 }
 
-async function toggleCamera() {
-  const btn = document.getElementById("btnCamera");
+// Luas gabungan (union) box dalam persen frame, lewat mask grid kasar 64x48
+function unionCoveragePct(boxes, w, h) {
+  const gW = 64, gH = 48;
+  const mask = new Uint8Array(gW * gH);
+  for (const b of boxes) {
+    const x1 = Math.max(0, Math.floor((b.x / w) * gW)), x2 = Math.min(gW, Math.ceil(((b.x + b.w) / w) * gW));
+    const y1 = Math.max(0, Math.floor((b.y / h) * gH)), y2 = Math.min(gH, Math.ceil(((b.y + b.h) / h) * gH));
+    for (let y = y1; y < y2; y++) for (let x = x1; x < x2; x++) mask[y * gW + x] = 1;
+  }
+  let n = 0;
+  for (let i = 0; i < mask.length; i++) n += mask[i];
+  return Math.round((n / mask.length) * 1000) / 10;
+}
+
+function setLiveStatus(text) {
   const status = document.getElementById("liveStatus");
-  if (liveRunning) return stopCamera();
+  status.textContent = text;
+  status.classList.remove("hidden");
+}
+
+async function toggleCamera() {
+  // klik saat memulai = batal; stopCamera menaikkan sesi sehingga start yang tertunda jadi usang
+  if (liveStarting || liveRunning) return stopCamera();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    status.textContent = "Browser ini tidak mendukung akses kamera (butuh HTTPS).";
-    status.classList.remove("hidden");
+    setLiveStatus("Browser ini tidak mendukung akses kamera (butuh HTTPS).");
     return;
   }
-  try {
-    status.textContent = "Meminta izin kamera...";
-    status.classList.remove("hidden");
-    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-  } catch (err) {
-    status.textContent = err.name === "NotAllowedError" ? "Izin kamera ditolak. Izinkan kamera di pengaturan situs." : `Kamera tidak bisa dibuka: ${err.name}`;
-    return;
-  }
+  const btn = document.getElementById("btnCamera");
   const video = document.getElementById("liveVideo");
-  video.srcObject = liveStream;
-  document.getElementById("liveBox").classList.remove("hidden");
-  btn.textContent = "Matikan Kamera";
-  liveRunning = true;
-  status.textContent = "Memuat model AI...";
-  prepareAIModel();
-  await aiModelLoadPromise;
-  if (!aiModel) {
-    status.textContent = "Model AI gagal dimuat. Periksa koneksi internet.";
-    return stopCamera(true);
+  const session = ++liveSession;
+  const stale = () => session !== liveSession;
+  liveStarting = true;
+  btn.textContent = "Batal";
+  setLiveStatus("Meminta izin kamera...");
+  prepareAIModel(); // muat model paralel dengan izin kamera
+  let stream = null;
+  const fail = (msg) => {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stopCamera(true);
+    setLiveStatus(msg);
+  };
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (err) {
+    if (stale()) return;
+    return fail(err.name === "NotAllowedError" ? "Izin kamera ditolak. Izinkan kamera di pengaturan situs." : `Kamera tidak bisa dibuka: ${err.name}`);
   }
-  await video.play().catch(() => {});
-  liveLoop();
+  if (stale()) { stream.getTracks().forEach(t => t.stop()); return; }
+  setLiveStatus("Memuat model AI...");
+  try { await aiModelLoadPromise; } catch (err) { /* ditangani lewat cek aiModel */ }
+  if (stale()) { stream.getTracks().forEach(t => t.stop()); return; }
+  if (!aiModel) {
+    aiModelLoadPromise = null; // klik berikutnya mencoba memuat ulang
+    return fail("Model AI gagal dimuat. Periksa koneksi internet.");
+  }
+  liveStream = stream;
+  video.srcObject = stream;
+  document.getElementById("liveBox").classList.remove("hidden");
+  stream.getTracks().forEach(t => t.addEventListener("ended", () => {
+    if (stale()) return;
+    stopCamera(true);
+    setLiveStatus("Kamera terputus.");
+  }));
+  try {
+    await video.play();
+  } catch (err) {
+    if (stale()) { stream.getTracks().forEach(t => t.stop()); return; }
+    return fail(`Video tidak bisa diputar: ${err.name || err}`);
+  }
+  if (stale()) { stream.getTracks().forEach(t => t.stop()); return; }
+  liveStarting = false;
+  liveRunning = true;
+  btn.textContent = "Matikan Kamera";
+  liveLoop(session);
 }
 
 function stopCamera(keepStatus) {
+  liveSession++; // batalkan start tertunda dan hentikan loop lama
   liveRunning = false;
+  liveStarting = false;
   liveTracks = [];
   if (liveStream) liveStream.getTracks().forEach(t => t.stop());
   liveStream = null;
@@ -1062,55 +1130,63 @@ function stopCamera(keepStatus) {
   if (!keepStatus) document.getElementById("liveStatus").classList.add("hidden");
 }
 
-async function liveLoop() {
+let liveFpsEma = 0;
+document.addEventListener("visibilitychange", () => { liveFpsEma = 0; });
+
+async function liveLoop(session) {
   const video = document.getElementById("liveVideo");
   const canvas = document.getElementById("liveCanvas");
-  const status = document.getElementById("liveStatus");
   const ctx = canvas.getContext("2d");
   const sW = 320, sH = 240;
   const sample = document.createElement("canvas");
   sample.width = sW; sample.height = sH;
   const sCtx = sample.getContext("2d", { willReadFrequently: true });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
   let last = performance.now();
+  liveFpsEma = 0;
 
-  while (liveRunning) {
+  while (liveRunning && session === liveSession) {
+    if (document.hidden) { await sleep(500); last = performance.now(); continue; } // jeda saat tab tersembunyi
+    const t0 = performance.now();
     const w = video.videoWidth, h = video.videoHeight;
-    if (!w || !h) { await new Promise(r => setTimeout(r, 100)); continue; }
-    if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
+    if (!w || !h) { await sleep(100); continue; }
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     try {
       sCtx.drawImage(video, 0, 0, sW, sH);
       const imgData = sCtx.getImageData(0, 0, sW, sH).data;
       const bgColors = estimateBorderBackground(imgData, sW, sH);
       const preds = await aiModel.detect(video, 20, 0.2);
+      if (!liveRunning || session !== liveSession) return;
       const nowMs = performance.now();
-      const matched = new Set();
+      // hanya prediksi dengan kelas valid yang boleh menyentuh track
+      const cands = [];
       for (const p of preds) {
         const [bx, by, bw, bh] = p.bbox;
         const stats = analyzeBoxPixels(imgData, sW, sH, (bx / w) * sW, (by / h) * sH, (bw / w) * sW, (bh / h) * sH, bgColors);
         const classId = mapCocoToProposalClass(p.class, stats);
-        const box = { x: bx, y: by, w: bw, h: bh };
-        // cocokkan ke track lama (kelas boleh berubah antar frame), lalu haluskan posisi
-        let best = null, bestIou = 0.3;
-        for (const t of liveTracks) {
-          if (matched.has(t)) continue;
-          const v = boxIou(t, box);
-          if (v > bestIou) { best = t; bestIou = v; }
-        }
-        if (best) {
-          matched.add(best);
-          for (const k of ["x", "y", "w", "h"]) best[k] = best[k] * 0.5 + box[k] * 0.5;
-          best.seen = nowMs; best.hits++;
-          if (classId) best.classId = classId;
-        } else if (classId && p.score >= 0.28) {
-          const t = { ...box, classId, seen: nowMs, hits: 1 };
-          liveTracks.push(t); matched.add(t);
-        }
+        if (classId) cands.push({ box: { x: bx, y: by, w: bw, h: bh }, classId, score: p.score });
       }
-      // buang track yang hilang > 1.5 detik
-      liveTracks = liveTracks.filter(t => nowMs - t.seen < 1500);
-      const dets = liveTracks.filter(t => t.hits >= 2);
+      // pasangan track-prediksi berdasarkan IoU menurun (satu-satu)
+      const pairs = [];
+      liveTracks.forEach((t, ti) => cands.forEach((c, ci) => {
+        const v = boxIou(t, c.box);
+        if (v >= 0.3) pairs.push({ ti, ci, v });
+      }));
+      pairs.sort((a, b) => b.v - a.v);
+      const usedT = new Set(), usedC = new Set();
+      for (const { ti, ci } of pairs) {
+        if (usedT.has(ti) || usedC.has(ci)) continue;
+        usedT.add(ti); usedC.add(ci);
+        const t = liveTracks[ti], c = cands[ci];
+        for (const k of ["x", "y", "w", "h"]) t[k] = t[k] * 0.5 + c.box[k] * 0.5;
+        t.seen = nowMs; t.hits++; t.classId = c.classId;
+      }
+      cands.forEach((c, ci) => {
+        if (!usedC.has(ci) && c.score >= 0.28) liveTracks.push({ ...c.box, classId: c.classId, seen: nowMs, hits: 1 });
+      });
+      liveTracks = liveTracks.filter(t => nowMs - t.seen < LIVE_DROP_MS);
+      const dets = liveTracks.filter(t => t.hits >= 2 && nowMs - t.seen <= LIVE_VISIBLE_MS);
       ctx.clearRect(0, 0, w, h);
-      let area = 0;
       ctx.lineWidth = 3;
       ctx.font = "bold 14px sans-serif";
       for (const d of dets) {
@@ -1123,17 +1199,17 @@ async function liveLoop() {
         ctx.fillRect(d.x, ly, tw, 20);
         ctx.fillStyle = "#fff";
         ctx.fillText(cls.name, d.x + 5, ly + 15);
-        area += d.w * d.h;
       }
-      const pct = Math.min(100, Math.round((area / (w * h)) * 1000) / 10);
-      const st = pct >= 70 ? "BAHAYA" : pct >= 30 ? "WASPADA" : "NORMAL";
+      const pct = unionCoveragePct(dets, w, h);
       const now = performance.now();
-      status.textContent = `${st} | tutupan ${pct}% | ${dets.length} objek | ${(1000 / (now - last)).toFixed(1)} FPS`;
+      const inst = 1000 / Math.max(1, now - last);
+      liveFpsEma = liveFpsEma ? liveFpsEma * 0.8 + inst * 0.2 : inst;
       last = now;
+      setLiveStatus(`${statusFromPct(pct)} | tutupan ${pct}% | ${dets.length} objek | ${liveFpsEma.toFixed(1)} FPS`);
     } catch (err) {
       console.warn("Loop kamera:", err);
-      await new Promise(r => setTimeout(r, 500));
+      await sleep(500);
     }
-    await new Promise(r => requestAnimationFrame(r));
+    await sleep(Math.max(0, LIVE_INTERVAL_MS - (performance.now() - t0)));
   }
 }
