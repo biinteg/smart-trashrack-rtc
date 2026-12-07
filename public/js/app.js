@@ -992,6 +992,15 @@ function exportCSV() {
 // ===== Kamera langsung (getUserMedia + COCO-SSD, semua di browser) =====
 let liveStream = null;
 let liveRunning = false;
+let liveTracks = [];
+
+function boxIou(a, b) {
+  const iw = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const ih = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  if (iw <= 0 || ih <= 0) return 0;
+  const inter = iw * ih;
+  return inter / (a.w * a.h + b.w * b.h - inter);
+}
 
 async function toggleCamera() {
   const btn = document.getElementById("btnCamera");
@@ -1028,6 +1037,7 @@ async function toggleCamera() {
 
 function stopCamera(keepStatus) {
   liveRunning = false;
+  liveTracks = [];
   if (liveStream) liveStream.getTracks().forEach(t => t.stop());
   liveStream = null;
   document.getElementById("liveVideo").srcObject = null;
@@ -1055,16 +1065,34 @@ async function liveLoop() {
       sCtx.drawImage(video, 0, 0, sW, sH);
       const imgData = sCtx.getImageData(0, 0, sW, sH).data;
       const bgColors = estimateBorderBackground(imgData, sW, sH);
-      const preds = await aiModel.detect(video, 20, 0.28);
-      const dets = [];
+      const preds = await aiModel.detect(video, 20, 0.2);
+      const nowMs = performance.now();
+      const matched = new Set();
       for (const p of preds) {
         const [bx, by, bw, bh] = p.bbox;
         const stats = analyzeBoxPixels(imgData, sW, sH, (bx / w) * sW, (by / h) * sH, (bw / w) * sW, (bh / h) * sH, bgColors);
         const classId = mapCocoToProposalClass(p.class, stats);
-        if (!classId) continue;
-        const d = { x: bx, y: by, w: bw, h: bh, classId };
-        if (!dets.some(o => o.classId === classId && boxOverlapRatio(o, d) > 0.55)) dets.push(d);
+        const box = { x: bx, y: by, w: bw, h: bh };
+        // cocokkan ke track lama (kelas boleh berubah antar frame), lalu haluskan posisi
+        let best = null, bestIou = 0.3;
+        for (const t of liveTracks) {
+          if (matched.has(t)) continue;
+          const v = boxIou(t, box);
+          if (v > bestIou) { best = t; bestIou = v; }
+        }
+        if (best) {
+          matched.add(best);
+          for (const k of ["x", "y", "w", "h"]) best[k] = best[k] * 0.5 + box[k] * 0.5;
+          best.seen = nowMs; best.hits++;
+          if (classId) best.classId = classId;
+        } else if (classId && p.score >= 0.28) {
+          const t = { ...box, classId, seen: nowMs, hits: 1 };
+          liveTracks.push(t); matched.add(t);
+        }
       }
+      // buang track yang hilang > 1.5 detik
+      liveTracks = liveTracks.filter(t => nowMs - t.seen < 1500);
+      const dets = liveTracks.filter(t => t.hits >= 2);
       ctx.clearRect(0, 0, w, h);
       let area = 0;
       ctx.lineWidth = 3;
