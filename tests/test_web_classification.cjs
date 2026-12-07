@@ -16,10 +16,18 @@ const stats = {
 
 assert.equal(mapClass("bottle", stats), null, "bahan botol yang tidak jelas tidak boleh disebut plastik");
 assert.equal(mapClass("bottle", { ...stats, blueRatio: 0.3 }), "botol_plastik");
-assert.equal(mapClass("wine glass", stats), null, "gelas kaca bukan botol plastik");
+assert.equal(mapClass("wine glass", stats), "kaca", "gelas kaca masuk kelas kaca, bukan botol plastik");
 assert.equal(mapClass("banana", stats), "sampah_organik", "pisang termasuk sampah organik");
 assert.equal(mapClass("book", { ...stats, colorfulRatio: 0.8 }), null, "buku bukan sachet");
 assert.equal(mapClass("handbag", stats), null, "tas tidak otomatis kantong plastik");
 assert.equal(mapClass("potted plant", stats), "sampah_organik");
 
-console.log("Pemetaan kelas web: 7 pemeriksaan lulus");
+const clearGrey = { ...stats, greyMetallicRatio: 0.55, coolTintRatio: 0.45 };
+assert.equal(mapClass("cup", clearGrey), "gelas_plastik", "gelas plastik bening bukan kaleng");
+assert.equal(mapClass("cup", { ...stats, greyMetallicRatio: 0.55 }), "gelas_plastik", "abu-abu sedang belum cukup untuk kaleng");
+assert.equal(mapClass("cup", { ...stats, greyMetallicRatio: 0.8, colorfulRatio: 0.05 }), "kaleng_logam");
+assert.equal(mapClass("cup", { ...stats, whiteRatio: 0.7, meanSat: 0.05 }), "styrofoam");
+assert.equal(mapClass("bowl", stats), "wadah_makanan");
+assert.equal(mapClass("book", { ...stats, colorfulRatio: 0.1 }), "kertas_kardus");
+
+console.log("Pemetaan kelas web: 13 pemeriksaan lulus");

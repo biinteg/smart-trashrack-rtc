@@ -8,14 +8,18 @@ let currentImageUrl = null;
 let imageSelectionId = 0;
 const STORAGE_KEY = "smart_trashrack_logs";
 
-// 6 Kelas Resmi sesuai Proposal Penelitian (Tabel 2.2)
+// 6 Kelas Resmi Proposal (Tabel 2.2) + 4 kelas tambahan (gelas_plastik, kaca, kertas_kardus, wadah_makanan)
 const PROPOSAL_CLASSES = [
   { id: "botol_plastik", name: "botol_plastik", label: "Botol Plastik", category: "anorganik", color: "#3b82f6", rgba: "rgba(59, 130, 246, 0.22)" },
   { id: "kantong_plastik", name: "kantong_plastik", label: "Kantong Plastik", category: "anorganik", color: "#ec4899", rgba: "rgba(236, 72, 153, 0.22)" },
   { id: "styrofoam", name: "styrofoam", label: "Styrofoam", category: "anorganik", color: "#f97316", rgba: "rgba(249, 115, 22, 0.22)" },
   { id: "kaleng_logam", name: "kaleng_logam", label: "Kaleng Logam", category: "anorganik", color: "#a855f7", rgba: "rgba(168, 85, 247, 0.22)" },
   { id: "sampah_organik", name: "sampah_organik", label: "Sampah Organik", category: "organik", color: "#10b981", rgba: "rgba(16, 185, 129, 0.22)" },
-  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.22)" }
+  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.22)" },
+  { id: "gelas_plastik", name: "gelas_plastik", label: "Gelas Plastik", category: "anorganik", color: "#06b6d4", rgba: "rgba(6, 182, 212, 0.22)" },
+  { id: "kaca", name: "kaca", label: "Kaca", category: "anorganik", color: "#14b8a6", rgba: "rgba(20, 184, 166, 0.22)" },
+  { id: "kertas_kardus", name: "kertas_kardus", label: "Kertas & Kardus", category: "anorganik", color: "#a16207", rgba: "rgba(161, 98, 7, 0.22)" },
+  { id: "wadah_makanan", name: "wadah_makanan", label: "Wadah Makanan", category: "anorganik", color: "#eab308", rgba: "rgba(234, 179, 8, 0.22)" }
 ];
 
 // Elemen DOM
@@ -381,29 +385,36 @@ function mapCocoToProposalClass(cocoClass, stats) {
   ];
   if (ignoredClasses.includes(cls)) return null;
 
+  // Logam sungguhan: abu-abu pekat, tanpa semburat dingin (plastik bening memantulkan latar sehingga bersemburat dingin)
+  const looksMetal = stats.greyMetallicRatio > 0.65 && stats.blueRatio < 0.03 &&
+    stats.coolTintRatio < 0.30 && stats.colorfulRatio < 0.20;
+
   // Botol terdeteksi oleh neural network
   if (cls === "bottle") {
-    // Jika berwarna abu-abu logam pekat tanpa unsur biru/transparan -> kaleng_logam
-    if (stats.greyMetallicRatio > 0.58 && stats.blueRatio < 0.03 && stats.aspectRatio < 2.2) {
-      return "kaleng_logam";
-    }
+    if (looksMetal && stats.aspectRatio < 2.2) return "kaleng_logam";
     // COCO hanya mengenali bentuk botol, bukan bahannya. Hindari menamai kaca sebagai plastik.
     if (stats.blueRatio > 0.06 || stats.coolTintRatio > 0.34 || hasClearLabeledBody(stats)) return "botol_plastik";
     return null;
   }
 
-  // Gelas / cup
+  // Gelas / cup: putih = styrofoam, logam pekat = kaleng, sisanya gelas plastik
   if (cls === "cup") {
     if (stats.whiteRatio > 0.55 && stats.meanSat < 0.15) return "styrofoam";
-    if (stats.greyMetallicRatio > 0.50) return "kaleng_logam";
-    return null;
+    if (looksMetal) return "kaleng_logam";
+    return "gelas_plastik";
   }
+
+  // Gelas kaca / piala
+  if (cls === "wine glass") return "kaca";
 
   // Mangkuk / wadah makanan
   if (cls === "bowl") {
     if (stats.whiteRatio > 0.45 && stats.meanSat < 0.18) return "styrofoam";
-    return null;
+    return "wadah_makanan";
   }
+
+  // Buku / kertas polos (bukan sachet berwarna mencolok)
+  if (cls === "book" && stats.colorfulRatio < 0.35) return "kertas_kardus";
 
   // Tas / gumpalan plastik sering dikenali COCO-SSD sebagai handbag/backpack/suitcase
   if (cls === "handbag" && stats.fgRatio > 0.55 && stats.colorfulRatio > 0.25) return "kantong_plastik";
@@ -499,7 +510,7 @@ function classifyWasteShape(data, pixels, stride, left, top, width, height, stat
   // Permukaan kaleng memiliki pantulan terang dan bagian gelap dengan sedikit warna pekat.
   if (stats.colorfulRatio < 0.09 && stats.whiteRatio > 0.06 &&
       stats.blackRatio > 0.015 && stats.greyMetallicRatio + stats.blackRatio > 0.10 &&
-      fill > 0.36) return "kaleng_logam";
+      stats.coolTintRatio < 0.30 && fill > 0.36) return "kaleng_logam";
   return null;
 }
 
@@ -955,7 +966,8 @@ function exportCSV() {
   const headers = [
     "Waktu", "Nama Citra", "Organik (%)", "Jumlah Organik", "Anorganik (%)", "Jumlah Anorganik", 
     "Total Tutupan (%)", "Status", "botol_plastik", "kantong_plastik", "styrofoam", 
-    "kaleng_logam", "sampah_organik", "kemasan_sachet", "Catatan"
+    "kaleng_logam", "sampah_organik", "kemasan_sachet",
+    "gelas_plastik", "kaca", "kertas_kardus", "wadah_makanan", "Catatan"
   ];
 
   const rows = logs.map(l => {
@@ -975,6 +987,10 @@ function exportCSV() {
       cc["kaleng_logam"] || 0,
       cc["sampah_organik"] || 0,
       cc["kemasan_sachet"] || 0,
+      cc["gelas_plastik"] || 0,
+      cc["kaca"] || 0,
+      cc["kertas_kardus"] || 0,
+      cc["wadah_makanan"] || 0,
       `"${l.note || ''}"`
     ];
   });

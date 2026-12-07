@@ -35,6 +35,22 @@ detection:
       name: "kemasan_sachet"
       category: "anorganik"
       color: "#ef4444" # Merah
+    - id: 6
+      name: "gelas_plastik"
+      category: "anorganik"
+      color: "#06b6d4"
+    - id: 7
+      name: "kaca"
+      category: "anorganik"
+      color: "#14b8a6"
+    - id: 8
+      name: "kertas_kardus"
+      category: "anorganik"
+      color: "#a16207"
+    - id: 9
+      name: "wadah_makanan"
+      category: "anorganik"
+      color: "#eab308"
 
 # Konfigurasi Hardware ESP32-CAM (AI-Thinker OV2640)
 esp32_cam:

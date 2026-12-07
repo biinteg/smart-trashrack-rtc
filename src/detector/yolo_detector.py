@@ -2,11 +2,13 @@ import os
 from typing import List, Dict, Any
 import numpy as np
 
-PROJECT_CLASSES = {"botol_plastik", "kantong_plastik", "styrofoam", "kaleng_logam", "sampah_organik", "kemasan_sachet"}
+PROJECT_CLASSES = {"botol_plastik", "kantong_plastik", "styrofoam", "kaleng_logam", "sampah_organik", "kemasan_sachet",
+                   "gelas_plastik", "kaca", "kertas_kardus", "wadah_makanan"}
 
 # ponytail: pemetaan kasar nama COCO -> 6 kelas (tanpa analisis warna seperti di web). Ganti dengan best_sampah.pt hasil latihan.
 COCO_TO_PROJECT = {
     "bottle": "botol_plastik", "handbag": "kantong_plastik",
+    "cup": "gelas_plastik", "wine glass": "kaca", "bowl": "wadah_makanan", "book": "kertas_kardus",
     "banana": "sampah_organik", "apple": "sampah_organik", "orange": "sampah_organik",
     "broccoli": "sampah_organik", "carrot": "sampah_organik", "potted plant": "sampah_organik",
 }
