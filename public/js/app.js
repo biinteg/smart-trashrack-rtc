@@ -694,12 +694,12 @@ async function runAnalysis() {
   btnAnalyze.disabled = true;
   btnAnalyze.innerHTML = ANALYZE_LOADING_HTML;
 
-  // Tunggu model COCO-SSD selesai dimuat (maksimal 6 detik agar tidak macet)
+  // Tunggu model AI selesai dimuat (maksimal 25 detik; model YOLO ~36 MB agar tidak macet)
   if (!aiModel && aiModelLoadPromise) {
     try {
       await Promise.race([
         aiModelLoadPromise,
-        new Promise(resolve => setTimeout(resolve, 6000))
+        new Promise(resolve => setTimeout(resolve, 25000))
       ]);
     } catch (_) {}
   }

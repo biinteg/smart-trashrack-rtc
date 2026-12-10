@@ -41,5 +41,12 @@ def test_split_groups_deterministic_and_covers_all():
 
 def test_mapping_targets_valid_and_sachet_not_auto_mapped():
     assert set(m.SC_TO_PROJECT.values()) <= set(m.CLASSES)
-    assert not {"Packaging", "Other_packaging", "S_bubblewrap"} & set(m.SC_TO_PROJECT)
+    assert set(m.SC_EXTENDED.values()) <= set(m.CLASSES)
+    # mode default (strict) tidak memetakan kelas yang meragukan
+    assert not {"Packaging", "Other_packaging", "S_bubblewrap", "T_wood/timber"} & set(m.SC_TO_PROJECT)
     assert m.SC_TO_PROJECT["D_polystyrene"] == "styrofoam"
+    # mode --extended: pemetaan tambahan tidak menimpa pemetaan strict
+    assert not set(m.SC_EXTENDED) & set(m.SC_TO_PROJECT)
+    assert m.SC_EXTENDED["Packaging"] == "kemasan_sachet"
+    assert m.SC_EXTENDED["Other_packaging"] == "kantong_plastik"
+    assert m.SC_EXTENDED["T_wood/timber"] == "sampah_organik"

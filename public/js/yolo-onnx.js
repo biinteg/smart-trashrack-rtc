@@ -70,16 +70,25 @@
   async function load(opts = {}) {
     const modelUrl = opts.modelUrl || "models/best_sampah.onnx";
     const iouThr = opts.iou != null ? opts.iou : 0.5;
-    if (typeof ort === "undefined") await loadScript(ORT_BASE + "ort.min.js");
+    const useGpu = typeof navigator !== "undefined" && !!navigator.gpu;
+    // bundel webgpu juga memuat WASM, jadi cukup satu skrip untuk kedua jalur
+    if (typeof ort === "undefined") await loadScript(ORT_BASE + (useGpu ? "ort.webgpu.min.js" : "ort.min.js"));
     ort.env.wasm.wasmPaths = ORT_BASE;
     ort.env.wasm.numThreads = (typeof crossOriginIsolated !== "undefined" && crossOriginIsolated)
       ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     const resp = await fetch(modelUrl);
     if (!resp.ok) throw new Error(`Model ${modelUrl}: HTTP ${resp.status}`);
-    const session = await ort.InferenceSession.create(new Uint8Array(await resp.arrayBuffer()), {
-      executionProviders: ["wasm"], graphOptimizationLevel: "all"
-    });
+    const modelBytes = new Uint8Array(await resp.arrayBuffer());
+    const create = eps => ort.InferenceSession.create(modelBytes, { executionProviders: eps, graphOptimizationLevel: "all" });
+    let session = null, backend = "wasm";
+    if (useGpu) {
+      try { session = await create(["webgpu"]); backend = "webgpu"; }
+      catch (err) { console.warn("WebGPU tidak bisa dipakai, beralih ke WASM:", err); }
+    }
+    if (!session) session = await create(["wasm"]);
     const inputName = session.inputNames[0];
+    // pemanasan: kompilasi shader/alokasi agar frame pertama tidak lambat
+    await session.run({ [inputName]: new ort.Tensor("float32", new Float32Array(3 * INPUT_SIZE * INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
     const canvas = document.createElement("canvas");
     canvas.width = INPUT_SIZE; canvas.height = INPUT_SIZE;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -112,6 +121,7 @@
 
     return {
       kind: "yolo",
+      backend,
       detect(source, maxDet = 20, minScore = 0.25) {
         const job = busy.then(() => runOnce(source, maxDet, minScore));
         busy = job.catch(() => {});

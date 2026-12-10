@@ -18,6 +18,8 @@ RUNS = "E:/trashrack-train/runs"
 VERSIONS = {
     "v1": ("yolo", [("TACO-test", "data.yaml")]),
     "v2": ("yolo_v2", [("TACO-test", "data_tacotest.yaml"), ("SC-test", "data_sctest.yaml"), ("GABUNGAN", "data.yaml")]),
+    # v3 = v2 + pemetaan SC --extended (Packaging->sachet, Other_packaging->kantong, T_wood->organik)
+    "v3": ("yolo_v3", [("TACO-test", "data_tacotest.yaml"), ("SC-test", "data_sctest.yaml"), ("GABUNGAN", "data.yaml")]),
 }
 
 

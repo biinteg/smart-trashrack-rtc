@@ -36,6 +36,17 @@ SC_TO_PROJECT = {
     "G_beveragebottle": "kaca",
 }
 
+# Pemetaan tambahan (opsi --extended), berdasarkan pemeriksaan visual potongan gambar:
+#   Packaging        = bungkus plastik lunak (snack/sachet/plastik hitam) -> kemasan_sachet
+#   Other_packaging  = kantong/plastik bening kusut                       -> kantong_plastik
+#   T_wood/timber    = ranting dan papan kayu di air                      -> sampah_organik
+# Ini asumsi, bukan label resmi SC-FloatWaste; nilai lewat evaluasi di test TACO.
+SC_EXTENDED = {
+    "Packaging": "kemasan_sachet",
+    "Other_packaging": "kantong_plastik",
+    "T_wood/timber": "sampah_organik",
+}
+
 
 def convert_bbox(bbox, img_w, img_h):
     """COCO [x,y,w,h] piksel -> YOLO (cx,cy,w,h) ternormalisasi, dipotong ke gambar.
@@ -95,10 +106,12 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--max-side", type=int, default=1280)
     ap.add_argument("--region", default="Indonesia")
+    ap.add_argument("--extended", action="store_true", help="petakan juga Packaging/Other_packaging/T_wood (lihat SC_EXTENDED)")
     args = ap.parse_args()
 
     from PIL import Image
 
+    mapping = {**SC_TO_PROJECT, **SC_EXTENDED} if args.extended else SC_TO_PROJECT
     sc, taco, out = Path(args.sc), Path(args.taco), Path(args.out)
     cls_id = {n: i for i, n in enumerate(CLASSES)}
 
@@ -143,14 +156,14 @@ def main():
         lines = []
         for a in anns_by_img[fname]:
             name = cat_name[a["category_id"]]
-            if name not in SC_TO_PROJECT:
+            if name not in mapping:
                 dropped[name] += 1
                 continue
             box = convert_bbox(a["bbox"], im["width"], im["height"])
             if box is None:
                 dropped["(degenerate)"] += 1
                 continue
-            cid = cls_id[SC_TO_PROJECT[name]]
+            cid = cls_id[mapping[name]]
             lines.append("%d %.6f %.6f %.6f %.6f" % ((cid,) + box))
             kept[CLASSES[cid]] += 1
         if not lines:
