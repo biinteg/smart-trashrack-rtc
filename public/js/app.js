@@ -4,6 +4,7 @@ let currentFileName = "";
 let lastAnalysisResult = null;
 let aiModel = null;
 let aiModelLoadPromise = null;
+let aiModelKind = null; // "yolo" | "coco"
 let currentImageUrl = null;
 let imageSelectionId = 0;
 const STORAGE_KEY = "smart_trashrack_logs";
@@ -78,10 +79,21 @@ function loadScript(src) {
 }
 
 async function loadAIModel() {
+  // Utama: YOLO kustom 10 kelas (ONNX). Cadangan: COCO-SSD bila model/runtime gagal dimuat.
+  try {
+    aiModel = await YoloOnnx.load({ modelUrl: "models/best_sampah.onnx" });
+    aiModelKind = "yolo";
+    updateModelBadge("ready");
+    return aiModel;
+  } catch (err) {
+    console.warn("Gagal memuat model YOLO, beralih ke COCO-SSD:", err);
+    aiModel = null;
+  }
   try {
     await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs");
     await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd");
     aiModel = await cocoSsd.load({ base: "mobilenet_v2" });
+    aiModelKind = "coco";
     updateModelBadge("ready");
     return aiModel;
   } catch (err) {
@@ -99,7 +111,7 @@ function updateModelBadge(state) {
   if (!aiModelStatus) return;
   if (state === "ready") {
     aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#DFF8D3] text-[#1D7A22] border border-[#46C81E]/25 font-semibold";
-    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#46C81E]"></span> AI Neural Net Siap`;
+    aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#46C81E]"></span> ${aiModelKind === "yolo" ? "YOLO 10 Kelas Siap" : "AI Neural Net Siap"}`;
   } else {
     aiModelStatus.className = "hidden sm:inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-[#D6ECFF] text-[#1D4ED8] border border-[#3C82F6]/25 font-semibold";
     aiModelStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3C82F6]"></span> Mode CV Segmentasi`;
@@ -374,6 +386,12 @@ function analyzeBoxPixels(data, sW, sH, bx, by, bw, bh, bgColors) {
     meanVal: valSum / denom,
     aspectRatio
   };
+}
+
+// YOLO kustom sudah memberi nama kelas proyek langsung; hanya COCO-SSD yang perlu dipetakan lewat fitur piksel
+function mapDetectionClass(name, stats) {
+  if (aiModelKind === "yolo") return PROPOSAL_CLASSES.some(c => c.id === name) ? name : null;
+  return mapCocoToProposalClass(name, stats);
 }
 
 // Memetakan hasil deteksi COCO-SSD ke 6 kelas proposal menggunakan fitur piksel internal
@@ -728,7 +746,7 @@ async function runAnalysis() {
           bgColors
         );
 
-        const mappedClass = mapCocoToProposalClass(pred.class, stats);
+        const mappedClass = mapDetectionClass(pred.class, stats);
         if (!mappedClass) continue;
 
         const candidate = {
@@ -1163,7 +1181,7 @@ async function liveLoop(session) {
       for (const p of preds) {
         const [bx, by, bw, bh] = p.bbox;
         const stats = analyzeBoxPixels(imgData, sW, sH, (bx / w) * sW, (by / h) * sH, (bw / w) * sW, (bh / h) * sH, bgColors);
-        const classId = mapCocoToProposalClass(p.class, stats);
+        const classId = mapDetectionClass(p.class, stats);
         if (classId) cands.push({ box: { x: bx, y: by, w: bw, h: bh }, classId, score: p.score });
       }
       // pasangan track-prediksi berdasarkan IoU menurun (satu-satu)

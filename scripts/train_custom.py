@@ -40,6 +40,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", choices=sorted(VERSIONS), required=True)
     ap.add_argument("--base", default="yolo26n.pt")
+    ap.add_argument("--name", default=None, help="nama run (default = --version); pakai nama baru agar run lama tidak tertimpa")
     ap.add_argument("--epochs", type=int, default=150)
     ap.add_argument("--patience", type=int, default=30)
     ap.add_argument("--batch", type=int, default=16)
@@ -50,13 +51,14 @@ def main():
     from ultralytics import YOLO
 
     data_dir, evals = VERSIONS[args.version]
+    run = args.name or args.version
     if not args.eval_only:
         YOLO(args.base).train(
             data=f"{DATA_ROOT}/{data_dir}/data.yaml", epochs=args.epochs, patience=args.patience,
             imgsz=args.imgsz, batch=args.batch, workers=2, device=0, cos_lr=True, close_mosaic=10,
-            project=RUNS, name=args.version, exist_ok=True,
+            project=RUNS, name=run, exist_ok=True,
         )
-    evaluate(f"{RUNS}/{args.version}/weights/best.pt", data_dir, evals)
+    evaluate(f"{RUNS}/{run}/weights/best.pt", data_dir, evals)
 
 
 if __name__ == "__main__":
