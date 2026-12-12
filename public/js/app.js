@@ -16,11 +16,11 @@ const PROPOSAL_CLASSES = [
   { id: "styrofoam", name: "styrofoam", label: "Styrofoam", category: "anorganik", color: "#f97316", rgba: "rgba(249, 115, 22, 0.22)" },
   { id: "kaleng_logam", name: "kaleng_logam", label: "Kaleng Logam", category: "anorganik", color: "#a855f7", rgba: "rgba(168, 85, 247, 0.22)" },
   { id: "sampah_organik", name: "sampah_organik", label: "Sampah Organik", category: "organik", color: "#10b981", rgba: "rgba(16, 185, 129, 0.22)" },
-  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Kemasan Sachet", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.22)" },
+  { id: "kemasan_sachet", name: "kemasan_sachet", label: "Bungkus makanan (sachet/snack)", category: "anorganik", color: "#ef4444", rgba: "rgba(239, 68, 68, 0.22)" },
   { id: "gelas_plastik", name: "gelas_plastik", label: "Gelas Plastik", category: "anorganik", color: "#06b6d4", rgba: "rgba(6, 182, 212, 0.22)" },
   { id: "kaca", name: "kaca", label: "Kaca", category: "anorganik", color: "#14b8a6", rgba: "rgba(20, 184, 166, 0.22)" },
   { id: "kertas_kardus", name: "kertas_kardus", label: "Kertas & Kardus", category: "anorganik", color: "#a16207", rgba: "rgba(161, 98, 7, 0.22)" },
-  { id: "wadah_makanan", name: "wadah_makanan", label: "Wadah Makanan", category: "anorganik", color: "#eab308", rgba: "rgba(234, 179, 8, 0.22)" }
+  { id: "wadah_makanan", name: "wadah_makanan", label: "Wadah makanan (kaku)", category: "anorganik", color: "#eab308", rgba: "rgba(234, 179, 8, 0.22)" }
 ];
 
 // Elemen DOM
@@ -464,40 +464,14 @@ function mapCocoToProposalClass(cocoClass, stats) {
   return null;
 }
 
-// Hitung rasio overlap (irisan terhadap luas kotak kandidat)
 function hasClearLabeledBody(stats) {
   return stats.whiteRatio > 0.16 && stats.colorfulRatio > 0.08 &&
     stats.colorfulRatio < 0.65 && stats.greyMetallicRatio < 0.35;
 }
 
-// Ukur pemanjangan komponen sepanjang sumbu utamanya, termasuk objek diagonal.
-function isSlenderComponent(pixels, stride, scaleX, scaleY) {
-  let xx = 0, yy = 0, xy = 0, meanX = 0, meanY = 0, count = 0;
-  for (const pixel of pixels) {
-    const x = (pixel % stride) / scaleX;
-    const y = Math.floor(pixel / stride) / scaleY;
-    const dx = x - meanX, dy = y - meanY;
-    count++;
-    meanX += dx / count;
-    meanY += dy / count;
-    xx += dx * (x - meanX);
-    yy += dy * (y - meanY);
-    xy += dx * (y - meanY);
-  }
-  const spread = Math.hypot(xx - yy, 2 * xy);
-  return xx + yy + spread > 3.2 * (xx + yy - spread);
-}
-
-function boxOverlapRatio(boxA, boxB) {
-  const x1 = Math.max(boxA.x, boxB.x);
-  const y1 = Math.max(boxA.y, boxB.y);
-  const x2 = Math.min(boxA.x + boxA.w, boxB.x + boxB.w);
-  const y2 = Math.min(boxA.y + boxA.h, boxB.y + boxB.h);
-
-  if (x2 <= x1 || y2 <= y1) return 0;
-  const inter = (x2 - x1) * (y2 - y1);
-  const minArea = Math.min(boxA.w * boxA.h, boxB.w * boxB.h);
-  return inter / Math.max(1, minArea);
+function isPhotoDuplicate(a, b) {
+  // ponytail: ambang IoU lintas label konservatif; kalibrasi jika ada foto berlabel.
+  return boxIou(a, b) > (a.classId === b.classId ? 0.55 : 0.85);
 }
 
 // Segmentasi objek foreground berbasis Connected Components (menangkap plastik/daun yang terlewat COCO-SSD)
@@ -524,7 +498,7 @@ function resemblesBanana(data, pixels, stride, left, top, width, height) {
   return Math.abs(b - (a + c) / 2) > breadth * 0.10;
 }
 
-function classifyWasteShape(data, pixels, stride, left, top, width, height, stats) {
+function classifyWasteShape(data, pixels, stride, left, top, width, height) {
   const fill = pixels.length / (width * height);
   const upper = [0, 0, 0];
   let warm = 0;
@@ -543,10 +517,6 @@ function classifyWasteShape(data, pixels, stride, left, top, width, height, stat
   // Daging buah terang dengan siluet memanjang atau tidak beraturan.
   if (warm > pixels.length * 0.55 && fill < 0.72 &&
       (width > height * 1.65 || height > width * 1.15)) return "sampah_organik";
-  // Permukaan kaleng memiliki pantulan terang dan bagian gelap dengan sedikit warna pekat.
-  if (stats.colorfulRatio < 0.09 && stats.whiteRatio > 0.06 &&
-      stats.blackRatio > 0.015 && stats.greyMetallicRatio + stats.blackRatio > 0.10 &&
-      stats.coolTintRatio < 0.30 && fill > 0.36) return "kaleng_logam";
   return null;
 }
 
@@ -638,23 +608,18 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
       const stats = analyzeBoxPixels(data, sW, sH, minX, minY, bw, bh, bgColors);
       if (stats.fgRatio < 0.25) continue;
 
-      // Klasifikasi blob berdasarkan fitur warna & bentuk nyata
+      // Blob bisa menggabungkan beberapa objek. Botol dan kaleng perlu dukungan model.
       let classId = null;
-      const isElongatedBottleShape = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
-      const hasBottleTint = stats.blueRatio > 0.015 || stats.coolTintRatio > 0.25;
-
-      const shapeClass = classifyWasteShape(data, queue, sW, minX, minY, bw, bh, stats);
+      const isElongated = stats.aspectRatio >= 1.45 || stats.aspectRatio <= 0.72;
+      const shapeClass = classifyWasteShape(data, queue, sW, minX, minY, bw, bh);
       if (shapeClass) {
         classId = shapeClass;
       } else if (resemblesBanana(data, queue, sW, minX, minY, bw, bh)) {
         classId = "sampah_organik";
-      } else if (!isElongatedBottleShape && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
+      } else if (!isElongated && stats.greenRatio > 0.45 && stats.fgRatio > 0.60 && stats.colorfulRatio < 0.30) {
         classId = "sampah_organik";
       } else if ((stats.redRatio > 0.45 || stats.pinkRatio > 0.45) && stats.fgRatio > 0.65) {
         classId = "kantong_plastik";
-      } else if ((isElongatedBottleShape && hasBottleTint && stats.blueRatio > 0.06) ||
-          (hasClearLabeledBody(stats) && isSlenderComponent(queue, sW, scaleX, scaleY))) {
-        classId = "botol_plastik";
       }
 
       if (!classId) continue;
@@ -667,8 +632,8 @@ function detectForegroundBlobs(data, sW, sH, fullW, fullH, existingBoxes, bgColo
         classId
       };
 
-      // Cek agar tidak tumpang tindih dengan existingBoxes
-      const isDuplicate = existingBoxes.some(eb => boxOverlapRatio(eb, fullBox) > 0.35);
+      // Prediksi model menang atas blob yang menduplikasi kotaknya.
+      const isDuplicate = existingBoxes.some(eb => isPhotoDuplicate(eb, fullBox));
       if (!isDuplicate) {
         blobs.push(fullBox);
       }
@@ -686,6 +651,35 @@ const ANALYZE_LOADING_HTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 
 // Ambang status tutupan (persen) dipakai bersama jalur foto dan kamera langsung
 function statusFromPct(pct) {
   return pct >= 70 ? "BAHAYA" : pct >= 30 ? "WASPADA" : "NORMAL";
+}
+
+function photoCoverageAreas(detections, w, h) {
+  const boxes = detections.map(b => ({
+    x1: Math.max(0, b.x), y1: Math.max(0, b.y),
+    x2: Math.min(w, b.x + b.w), y2: Math.min(h, b.y + b.h),
+    organic: b.organic
+  })).filter(b => b.x2 > b.x1 && b.y2 > b.y1);
+  const xs = [...new Set(boxes.flatMap(b => [b.x1, b.x2]))].sort((a, b) => a - b);
+  const ys = [...new Set(boxes.flatMap(b => [b.y1, b.y2]))].sort((a, b) => a - b);
+  // ponytail: grid sisi kotak eksak untuk foto; pakai sweep-line jika kotak jauh lebih banyak.
+  const seen = new Uint8Array(xs.length * ys.length);
+  let organic = 0, total = 0;
+  for (const b of boxes) {
+    let area = 0;
+    // Irisan milik kotak pertama: model (skor menurun), lalu blob.
+    const x1 = xs.indexOf(b.x1), x2 = xs.indexOf(b.x2), y2 = ys.indexOf(b.y2);
+    for (let y = ys.indexOf(b.y1); y < y2; y++) {
+      for (let x = x1; x < x2; x++) {
+        const i = y * xs.length + x;
+        if (seen[i]) continue;
+        seen[i] = 1;
+        area += (xs[x + 1] - xs[x]) * (ys[y + 1] - ys[y]);
+      }
+    }
+    if (b.organic) organic += area;
+    total += area;
+  }
+  return { organic, total };
 }
 
 async function runAnalysis() {
@@ -729,11 +723,11 @@ async function runAnalysis() {
 
     let finalDetections = [];
 
-    // 2. Jalankan Deteksi Neural Network (COCO-SSD)
+    // 2. Jalankan deteksi model (YOLO atau COCO-SSD), skor tertinggi dulu.
     if (aiModel) {
       const predictions = await aiModel.detect(currentImage, 20, 0.28);
 
-      for (const pred of predictions) {
+      for (const pred of predictions.slice().sort((a, b) => b.score - a.score)) {
         const [bx, by, bw, bh] = pred.bbox;
         const stats = analyzeBoxPixels(
           imgData,
@@ -757,10 +751,7 @@ async function runAnalysis() {
           classId: mappedClass
         };
 
-        // Deduplikasi NMS sederhana untuk deteksi dari Neural Network
-        const duplicate = finalDetections.some(
-          d => d.classId === candidate.classId && boxOverlapRatio(d, candidate) > 0.55
-        );
+        const duplicate = finalDetections.some(d => isPhotoDuplicate(d, candidate));
         if (!duplicate) {
           finalDetections.push(candidate);
         }
@@ -775,8 +766,7 @@ async function runAnalysis() {
     const classCounts = {};
     PROPOSAL_CLASSES.forEach(c => classCounts[c.id] = 0);
 
-    let orgAreaAcc = 0;
-    let inorgAreaAcc = 0;
+    const coverageBoxes = [];
 
     for (const det of finalDetections) {
       const cls = PROPOSAL_CLASSES.find(c => c.id === det.classId);
@@ -784,7 +774,7 @@ async function runAnalysis() {
 
       classCounts[cls.id]++;
       const { x, y, w: bw, h: bh } = det;
-      const label = cls.name;
+      const label = cls.label;
 
       // Gambar kotak anotasi
       ctx.fillStyle = cls.rgba;
@@ -807,19 +797,17 @@ async function runAnalysis() {
       ctx.fillStyle = "#ffffff";
       ctx.fillText(label, labelX + 6, labelY + fontSize + 1);
 
-      const area = bw * bh;
-      if (cls.category === "organik") {
-        orgAreaAcc += area;
-      } else {
-        inorgAreaAcc += area;
-      }
+      coverageBoxes.push({ ...det, organic: cls.category === "organik" });
     }
 
-    // Kalkulasi Rasio Luas Tutupan Saringan
+    const { organic, total } = photoCoverageAreas(coverageBoxes, w, h);
     const totalImgArea = w * h;
-    const orgPct = Math.min(100, Math.round((orgAreaAcc / totalImgArea) * 100 * 10) / 10);
-    const inorgPct = Math.min(100, Math.round((inorgAreaAcc / totalImgArea) * 100 * 10) / 10);
-    const totalPct = Math.min(100, Math.round((orgPct + inorgPct) * 10) / 10);
+    const totalTenths = Math.round(total / totalImgArea * 1000);
+    // Bagi pembulatan dalam persepuluhan agar jumlah kategori sama dengan total.
+    const organicTenths = Math.round(organic / totalImgArea * 1000);
+    const orgPct = organicTenths / 10;
+    const inorgPct = (totalTenths - organicTenths) / 10;
+    const totalPct = totalTenths / 10;
 
     const status = statusFromPct(totalPct);
 
@@ -890,7 +878,7 @@ function renderResults(res) {
     return `
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-white ${opacity}" style="border-color: ${cls.color}40; color: ${cls.color}">
         <span class="w-2 h-2 rounded-full" style="background-color: ${cls.color}"></span>
-        <span>${cls.name}:</span>
+        <span>${cls.label}:</span>
         <strong class="font-extrabold text-slate-900">${count}</strong>
       </span>
     `;

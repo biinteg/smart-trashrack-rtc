@@ -1,10 +1,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
+const test = require("node:test");
 
 const source = fs.readFileSync("public/js/app.js", "utf8");
 const start = source.indexOf("function mapCocoToProposalClass(");
-const end = source.indexOf("function isSlenderComponent", start);
+const end = source.indexOf("\n}", source.indexOf("function hasClearLabeledBody", start)) + 2;
 assert.ok(start >= 0 && end > start);
 const mapClass = vm.runInNewContext(`${source.slice(start, end)}; mapCocoToProposalClass`);
 
@@ -51,3 +52,114 @@ assert.equal(mapClass("bowl", { ...stats, fgRatio: 0.5, whiteRatio: 0.3, meanSat
 assert.equal(mapClass("bowl", { ...stats, whiteRatio: 0.6, meanSat: 0.1 }), "styrofoam");
 
 console.log("Pemetaan kelas web: semua pemeriksaan lulus");
+
+const w = 320, h = 240;
+const background = [150, 100, 50];
+
+async function analyzePhoto(paint, kind, predictions = []) {
+  const pixels = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) pixels.set([...paint(x, y), 255], (y * w + x) * 4);
+  }
+  const labels = [];
+  const ctx = {
+    drawImage() {}, fillRect() {}, strokeRect() {},
+    measureText: text => ({ width: text.length * 8 }),
+    fillText: text => labels.push(text),
+    getImageData: () => ({ data: pixels })
+  };
+  const elements = new Map();
+  const document = {
+    addEventListener() {},
+    createElement: () => ({ getContext: () => ctx }),
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        getContext: () => ctx, style: {}, classList: { add() {}, remove() {} }, scrollIntoView() {}
+      });
+      return elements.get(id);
+    }
+  };
+  const result = await vm.runInNewContext(`${source}
+    currentImage = { width: ${w}, height: ${h} };
+    aiModelKind = kind;
+    aiModel = kind ? { detect: async () => predictions } : null;
+    runAnalysis().then(() => lastAnalysisResult);
+  `, { document, window: {}, kind, predictions, console, alert: assert.fail });
+  return { ...result, counts: result.classCounts, labels, breakdown: elements.get("classBreakdownContainer").innerHTML };
+}
+
+test("CV tidak menamai dua gumpalan piksel tersambung sebagai kaleng atau botol", async () => {
+  const { counts } = await analyzePhoto((x, y) => {
+    // Dua pasangan bidang yang bersentuhan; tidak ada bukti bentuk botol atau kaleng.
+    if (x >= 28 && x < 112 && y >= 24 && y < 78) return x < 45 ? [240, 240, 240] : x < 70 ? [25, 25, 25] : [130, 130, 130];
+    if (x >= 138 && x < 294 && y >= 134 && y < 194) return x < 200 ? [25, 75, 220] : [235, 235, 235];
+    return background;
+  });
+  assert.deepEqual([counts.kaleng_logam, counts.botol_plastik, counts.kemasan_sachet], [0, 0, 0]);
+});
+
+test("foto memilih skor model tertinggi untuk duplikat lintas label tanpa membuang kotak kecil atau tetangga", async () => {
+  const { counts } = await analyzePhoto(() => background, "yolo", [
+    { bbox: [21, 20, 80, 80], class: "botol_plastik", score: 0.60 },
+    { bbox: [20, 20, 80, 80], class: "kemasan_sachet", score: 0.95 },
+    { bbox: [35, 35, 24, 24], class: "kemasan_sachet", score: 0.75 },
+    { bbox: [95, 20, 80, 80], class: "wadah_makanan", score: 0.85 }
+  ]);
+  assert.deepEqual([counts.botol_plastik, counts.kemasan_sachet, counts.wadah_makanan], [0, 2, 1]);
+});
+
+test("dua kotak bersarang tetap terhitung, tetapi luas foto hanya dihitung sekali", async () => {
+  const photo = await analyzePhoto(() => background, "yolo", [
+    { bbox: [21, 22, 160, 120], class: "wadah_makanan", score: 0.95 },
+    { bbox: [33, 34, 118, 80], class: "kemasan_sachet", score: 0.75 }
+  ]);
+  assert.deepEqual([photo.counts.wadah_makanan, photo.counts.kemasan_sachet], [1, 1]);
+  assert.equal(photo.totalPct, 25);
+  assert.deepEqual([photo.organicPct, photo.inorganicPct, photo.status], [0, 25, "NORMAL"]);
+});
+
+test("irisan beda kategori masuk kategori kotak prioritas, hanya dalam batas foto", async () => {
+  const photo = await analyzePhoto(() => background, "yolo", [
+    { bbox: [220, 20, 120, 100], class: "sampah_organik", score: 0.95 },
+    { bbox: [200, 70, 100, 100], class: "wadah_makanan", score: 0.85 }
+  ]);
+  assert.deepEqual([photo.organicPct, photo.inorganicPct, photo.totalPct], [13, 7.8, 20.8]);
+});
+
+test("kotak model kecil tidak menghapus blob bersebelahan yang kotaknya lebih besar", async () => {
+  const { counts } = await analyzePhoto((x, y) => {
+    return x >= 35 && x < 130 && y >= 25 && y < 115 ? [220, 23, 132] : background;
+  }, "yolo", [{ bbox: [35, 25, 24, 24], class: "wadah_makanan", score: 0.85 }]);
+  assert.deepEqual([counts.wadah_makanan, counts.kantong_plastik], [1, 1]);
+});
+
+test("foto menampilkan bungkus snack dan wadah kaku sebagai kelas berbeda", async () => {
+  const { counts, labels, breakdown } = await analyzePhoto(() => background, "yolo", [
+    { bbox: [20, 20, 80, 80], class: "kelas_tidak_dikenal", score: 0.99 },
+    { bbox: [20, 20, 80, 80], class: "kemasan_sachet", score: 0.70 },
+    { bbox: [30, 20, 80, 80], class: "wadah_makanan", score: 0.85 }
+  ]);
+  assert.deepEqual([counts.kemasan_sachet, counts.wadah_makanan], [1, 1]);
+  assert.ok(labels.includes("Bungkus makanan (sachet/snack)"));
+  assert.ok(labels.includes("Wadah makanan (kaku)"));
+  assert.match(breakdown, /Bungkus makanan \(sachet\/snack\)/);
+});
+
+test("kartu statis membedakan bungkus, wadah kaku, dan kresek", () => {
+  const html = fs.readFileSync("public/index.html", "utf8");
+  assert.match(html, />Bungkus makanan \(sachet\/snack\)<\/h3>/);
+  assert.match(html, />Wadah makanan \(kaku\)<\/h3>/);
+  assert.match(html, />Kantong Plastik<\/h3>\s*<p[^>]*>[^<]*film lepas[^<]*bukan bungkus produk/);
+});
+
+test("foto COCO masih menerima botol dan kaleng dengan dukungan prediksi model", async () => {
+  const { counts } = await analyzePhoto((x, y) => {
+    if (x >= 28 && x < 55 && y >= 25 && y < 91) return [25, 75, 220];
+    if (x >= 108 && x < 158 && y >= 25 && y < 72) return [130, 130, 130];
+    return background;
+  }, "coco", [
+    { bbox: [28, 25, 27, 66], class: "bottle", score: 0.80 },
+    { bbox: [108, 25, 50, 47], class: "cup", score: 0.82 }
+  ]);
+  assert.deepEqual([counts.botol_plastik, counts.kaleng_logam], [1, 1]);
+});
