@@ -1,4 +1,7 @@
 {
   "framework": null,
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/", "destination": "/stitch_smart_trashrack_monitor/pemantauan_live_screen_rumah_pompa/code.html" }
+  ]
 }
