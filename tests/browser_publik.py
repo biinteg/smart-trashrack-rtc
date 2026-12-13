@@ -35,7 +35,8 @@ def check(tmp, photo):
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open('wb') as out:
             subprocess.run(['git', 'show', 'HEAD:public/' + name], cwd=ROOT, stdout=out, check=True)
-    for name in ['publik.html', 'monitor.html', 'js/publik.js']:
+    for name in ['publik.html', 'monitor.html', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
+        (public / name).parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / 'public' / name
         if source.exists():
             shutil.copyfile(source, public / name)
