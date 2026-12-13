@@ -2,6 +2,12 @@
   "framework": null,
   "outputDirectory": "public",
   "redirects": [
-    { "source": "/", "destination": "/stitch_smart_trashrack_monitor/pemantauan_live_screen_rumah_pompa/code.html", "permanent": false }
+    { "source": "/", "destination": "/publik", "permanent": false },
+    { "source": "/stitch_smart_trashrack_monitor/deteksi_sampah_kamera_perangkat/code.html", "destination": "/publik", "permanent": false },
+    { "source": "/stitch_smart_trashrack_monitor/pemantauan_live_screen_rumah_pompa/code.html", "destination": "/monitor", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/publik", "destination": "/publik.html" },
+    { "source": "/monitor", "destination": "/monitor.html" }
   ]
 }
