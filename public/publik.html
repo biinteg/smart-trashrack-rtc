@@ -18,21 +18,41 @@
     .frame { position:relative; background:#111827 } .idle { min-height:14rem; display:grid; place-items:center; padding:1rem; background:#111827; color:white; text-align:center } .frame:not([hidden])+.idle,#result:not(:empty)+.hint { display:none }
     @media(max-width:850px) { body { display:block } aside { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; border:0; border-bottom:1px solid #e5e7eb } .brand { border:0 } nav { margin:.5rem } header { min-height:2.75rem } .grid { grid-template-columns:1fr } }
     video { display:block; width:100% } canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-  </style>
+    .subtabs{display:grid;gap:.25rem;background:transparent}.subtabs a{text-align:left;font-size:.875rem}.subtabs a:hover{text-decoration:underline}@media(max-width:850px){.subtabs{flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.subtabs a{text-align:center;padding:.5rem .25rem}}
+
+    .workspace { min-width:0; font-size:13px; line-height:18px }
+    .workspace header,.section-tabs,.filter-bar { padding:12px 24px; border-bottom:1px solid #e5e7eb } .workspace header { justify-content:space-between }
+    .section-tabs { display:flex; gap:24px; align-items:center; padding-block:0 } .section-tabs strong { padding:12px 0; border-bottom:2px solid #111827 } .section-tabs a { color:#4b5563 }
+    .filter-bar span,.badge { display:inline-block; padding:6px 12px; border:1px solid #e5e7eb; border-radius:8px; font-size:12px }
+    .grid { margin:0; padding:24px; border:none; gap:24px; align-items:start } .preview-card,.rail article { border:1px solid #e5e7eb; border-radius:10px; overflow:hidden }
+    .card-head { display:flex; align-items:center; gap:8px; padding:12px 16px } .badge { padding:2px 8px; border:0; border-radius:999px; background:#dbeafe; color:#1e40af; font:12px/18px monospace }
+    .card-head h1,.rail h2 { margin:0; padding:0; border:none; font-size:14px; line-height:20px } .rail { display:grid; gap:16px; background:white; border:none } .rail article { margin:0; padding:16px } .rail p { margin:8px 0 0 }
+    .idle { position:relative; aspect-ratio:16/9; min-height:0; overflow:hidden } .idle img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5 } .idle span { position:relative; padding:8px 12px; background:#111827; border-radius:8px }
+    @media(max-width:850px) { .grid { padding:16px } .rail { justify-content:stretch } }
+</style><link rel="stylesheet" href="/css/dashboard-components.css">
   <script defer src="/js/yolo-onnx.js"></script>
   <script defer src="/js/publik.js"></script>
 </head>
 <body>
   <aside><div class="brand"><img src="/stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg" alt=""><strong>SMART-TRASHRACK</strong></div>
-    <nav aria-label="Pilih mode"><a href="/monitor">Monitor</a><a href="/publik" aria-current="page">Publik</a></nav>
+    <nav class="mode-tabs" aria-label="Pilih mode"><a href="/monitor">Monitor</a><a href="/publik" aria-current="page">Publik</a><a href="/foto">Upload Foto</a></nav>
+    <nav class="feature-nav subtabs" aria-label="Menu Publik"><a href="/publik" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">photo_camera_front</span>Kamera Perangkat</a><a href="/foto"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>Upload Foto</a><a href="#hasil"><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Ringkasan deteksi</a></nav>
+    <div class="sidebar-footer"><span class="avatar">PB</span><span data-design-text-token="label-md">Akses Publik</span></div>
   </aside>
-  <main><header>Publik / Kamera Perangkat</header><article>
-    <small>AKSES PUBLIK</small><h1>Kamera Perangkat</h1>
-    <p>Arahkan kamera ponsel atau webcam ke sampah untuk mengenali jenisnya. Gambar diproses di perangkat, tanpa direkam atau diunggah.</p>
-    <div class="grid"><section><h2>Pratinjau kamera</h2>
-      <div class="frame" hidden><video muted playsinline aria-label="Gambar kamera perangkat"></video><canvas aria-hidden="true"></canvas></div>
-      <div class="idle">Aktifkan kamera untuk melihat pratinjau.</div>
-      <footer><button type="button" id="camera">Aktifkan kamera</button><p id="status" role="status">Kamera belum aktif.</p></footer>
-    </section><section><h2>Ringkasan deteksi</h2><div class="summary"><p id="result"></p><p class="hint">Jenis sampah dan skor keyakinan akan muncul saat analisis berjalan.</p></div></section></div>
-  </article></main></body>
+  <div class="workspace">
+    <header><strong>Akses Publik</strong><button type="button" id="camera" class="header-cta">Aktifkan kamera</button></header>
+    <div class="section-tabs"><strong>Kamera Perangkat</strong><a href="#hasil">Ringkasan deteksi</a></div>
+    <div class="filter-bar"><span>Akses Publik • Ponsel / Webcam</span></div>
+    <main><section aria-label="Kamera Perangkat dan Deteksi Objek AI" class="grid">
+      <div class="preview-card"><div class="card-head"><span class="preview-badge badge">PERANGKAT</span><h1 class="preview-title">Pratinjau Deteksi Kamera Perangkat</h1></div>
+        <div class="frame" hidden><video id="device-video" muted playsinline aria-label="Gambar kamera perangkat"></video><canvas aria-hidden="true"></canvas></div>
+        <div class="idle"><img id="device-preview-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBR8ax9smiqHdsOpHk7u9OnlpruIElt_2Ywu_1XMmAEwXtDFZEhzZIpTYlm9Wx71GfYsILr3o87rqiTeHewA944CPMp8oLh7OiO38mgWPrFF4w2JOO0jcMjNPGiA71-1siHsb9fZAZb33yHLHZ594W-CXX-Jf3SW9n1rqOldqOj70Ufp28Z5awzHLJqYlLEFOPeev0ht7a4iO0EAWbaszdgwiB-GcbNghydkcA-CAMU4XS2KIO7XjEoCVkg" alt="" referrerpolicy="no-referrer"><span>Ilustrasi • Aktifkan kamera untuk melihat gambar langsung.</span></div>
+      </div>
+      <aside class="rail" aria-label="Hasil Deteksi Kamera Perangkat">
+        <article id="hasil" data-component-id="card-elevated"><h2>Ringkasan Deteksi AI</h2><p id="result"></p><p class="hint">Jenis sampah dan skor keyakinan muncul saat analisis berjalan.</p></article>
+        <article><h2>Status Kamera</h2><p id="status" role="status">Kamera belum aktif.</p></article>
+        <article><h2>Panduan kamera</h2><p>Arahkan kamera ke sampah. Gambar diproses di perangkat, tanpa direkam atau diunggah.</p></article>
+      </aside>
+    </section></main>
+  </div></body>
 </html>

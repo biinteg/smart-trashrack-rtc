@@ -2,12 +2,14 @@
   "framework": null,
   "outputDirectory": "public",
   "redirects": [
-    { "source": "/", "destination": "/publik", "permanent": false },
+    { "source": "/", "destination": "/monitor", "permanent": false },
+    { "source": "/stitch_smart_trashrack_monitor/identifikasi_sampah_upload_foto/code.html", "destination": "/foto", "permanent": false },
     { "source": "/stitch_smart_trashrack_monitor/deteksi_sampah_kamera_perangkat/code.html", "destination": "/publik", "permanent": false },
     { "source": "/stitch_smart_trashrack_monitor/pemantauan_live_screen_rumah_pompa/code.html", "destination": "/monitor", "permanent": false }
   ],
   "rewrites": [
     { "source": "/publik", "destination": "/publik.html" },
+    { "source": "/foto", "destination": "/foto.html" },
     { "source": "/monitor", "destination": "/monitor.html" }
   ]
 }

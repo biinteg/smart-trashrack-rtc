@@ -1,5 +1,31 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monitor | Smart Trashrack</title></head>
-<body></body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monitor | Smart Trashrack</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:100vh;font:1rem/1.5 system-ui,sans-serif;color:#181a1d;background:#f8f9fa}aside{background:#fafafa;border-right:1px solid #ddd}.brand,header{display:flex;align-items:center;gap:.65rem;padding:1rem;min-height:4rem;border-bottom:1px solid #ddd}.brand img{width:2rem;height:2rem;border-radius:4px}nav{display:flex;margin:1rem;background:#eee;border-radius:6px;padding:3px}a{color:inherit;text-decoration:none;padding:.65rem;display:block}nav a{flex:1;text-align:center;font-weight:600}nav [aria-current]{background:white;box-shadow:0 1px 3px #0002;border-radius:4px}.links{padding:1rem}.links a:hover{background:#eee}header{background:white;justify-content:space-between;flex-wrap:wrap}h1,h2,p,dl,dd{margin:0}h1{font-size:1.25rem}h2{font-size:1rem}.badge{font:600 .75rem monospace;border:1px solid #ccc;border-radius:2rem;padding:.4rem .7rem}.bar{background:white;padding:0 1.5rem;border-bottom:1px solid #ddd}.bar strong{display:inline-block;padding:.8rem 0;border-bottom:2px solid}.layout{padding:clamp(.75rem,2vw,2rem);display:grid;grid-template-columns:minmax(0,2fr) minmax(14rem,1fr);gap:1rem;align-items:start}section{background:white;border:1px solid #ddd;border-radius:.5rem;overflow:hidden}section h2,.empty,dl{padding:1rem}.screen{aspect-ratio:16/9;min-height:12rem;background:#191c20;color:white;display:grid;place-content:center;text-align:center;padding:1rem}.screen p{color:#d1d5db;font-size:.875rem}.pair{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ddd}.pair dl+dl{border-left:1px solid #ddd}dt{font-size:.875rem}dd{font-size:1.5rem}.empty{border-top:1px solid #eee;color:#52565c}a:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}@media(max-width:850px){body{display:block}aside{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border:0}.brand{border:0}nav{margin:.5rem}.links{display:none}.layout{grid-template-columns:1fr}}
+body{color:#111827;background:white}main{min-width:0}.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px}.zone{display:grid;grid-template-columns:minmax(0,2fr) minmax(228px,1fr);gap:24px;border:0;border-radius:0}.logs{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+.telemetry{display:grid;gap:16px}.zone article,.pair dl{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}.zone h2{font-size:14px;line-height:20px;padding:12px 16px}.zone p,.zone dt{font-size:13px;line-height:18px}.pair{border:0;gap:16px}.pair dl+dl{border-color:#e5e7eb}#kamera{display:flex;flex-direction:column}.screen{background:#111827;flex:auto}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th,td{padding:10px 12px;border-top:1px solid #e5e7eb}th{background:#f9fafb;color:#4b5563}
+@media(max-width:1000px){.zone{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.layout{padding:12px;gap:16px}.zone{gap:16px}}
+
+</style><link rel="stylesheet" href="/css/dashboard-components.css"></head>
+<body><aside><div class="brand"><img src="/stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg" alt=""><strong>SMART-TRASHRACK</strong></div>
+<nav class="mode-tabs" aria-label="Pilih mode"><a href="/monitor" aria-current="page">Monitor</a><a href="/publik">Publik</a><a href="/foto">Upload Foto</a></nav>
+<div class="feature-nav links"><small>Pemantauan</small><a href="#kamera" aria-current="location"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span>Monitor Rumah Pompa</a><a href="/publik"><span class="material-symbols-outlined" aria-hidden="true">photo_camera_front</span>Kamera Perangkat</a><a href="#riwayat"><span class="material-symbols-outlined" aria-hidden="true">history</span>Riwayat Deteksi</a><small>Sensor &amp; Peringatan</small><a href="#peringatan"><span class="material-symbols-outlined" aria-hidden="true">notifications</span>Peringatan Aktif</a></div>
+<div class="sidebar-footer"><span class="avatar">PB</span><span data-design-text-token="label-md">Akses Publik</span></div></aside>
+<main><header><h1>Monitor Rumah Pompa</h1><span class="badge">PROTOTIPE</span></header><div class="bar"><strong>Screen Utama</strong> <a style="display:inline-block" href="/foto">Identifikasi lewat foto</a></div>
+<div class="layout">
+  <section aria-label="Siaran Langsung Kamera Sensor" class="zone">
+    <article id="kamera"><h2 id="cam-title-label">Pintu Screen Utama</h2><div class="screen"><strong>Kamera belum terhubung</strong><p>Siaran kamera rumah pompa belum tersedia.</p></div></article>
+    <div class="telemetry" role="group" aria-label="Metrik Sensor">
+      <article><h2>Kepadatan Sampah Screen</h2><p class="empty" id="metric-clog-desc">Belum ada pengukuran.</p></article>
+      <div class="pair"><dl><dt>Tinggi Muka Air</dt><dd aria-label="Belum tersedia">—</dd></dl><dl><dt>Estimasi Volume</dt><dd aria-label="Belum tersedia">—</dd></dl></div>
+      <article><h2>Status Perangkat Sensor</h2><p class="empty">Kamera IP dan sensor ultrasonik belum terhubung.</p></article>
+    </div>
+  </section>
+  <section aria-label="Peringatan Aktif dan Log Riwayat" class="zone logs">
+    <article id="peringatan"><h2>Peringatan Aktif</h2><p class="empty">Belum ada data peringatan dari sensor.</p></article>
+    <article id="riwayat"><h2>Log Riwayat Deteksi</h2><div class="table-wrap"><table aria-label="Log Riwayat Deteksi"><thead><tr><th scope="col">Waktu</th><th scope="col">Screen &amp; Jenis Sampah</th><th scope="col">Sumbatan</th><th scope="col">Status</th></tr></thead>
+      <tbody id="log-table-body"><tr><td colspan="4">Belum ada catatan dari kamera rumah pompa.</td></tr></tbody></table></div></article>
+  </section>
+</div></main></body>
 </html>

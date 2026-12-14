@@ -1,0 +1,35 @@
+@font-face { font-family:Inter; src:url(fonts/inter.ttf); font-weight:600; font-display:swap }
+@font-face { font-family:'JetBrains Mono'; src:url(fonts/jetbrains-mono.ttf); font-weight:500; font-display:swap }
+@font-face { font-family:'Material Symbols Outlined'; src:url(fonts/symbols.ttf); font-display:block }
+:root { --label:600 12px/16px Inter,sans-serif; --title:600 14px/20px Inter,sans-serif; --edge:#e5e7eb }
+body > aside:first-child { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; background:#f9fafb; border-right:1px solid var(--edge) }
+aside .brand { display:flex; align-items:center; gap:8px; padding:12px 16px; min-height:64px; border-bottom:1px solid var(--edge); font:var(--title); color:#111827 }
+.brand strong { font:inherit }
+aside .brand img { width:32px; height:32px; object-fit:contain; border-radius:4px }
+aside .mode-tabs, aside .feature-nav { display:grid; margin:12px; padding:3px; gap:2px; border-radius:6px }
+aside .mode-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); background:#eceef1 }
+aside .feature-nav { background:transparent; gap:4px; grid-template-columns:1fr }
+aside .mode-tabs a, aside .feature-nav a { display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 3px; min-height:44px; text-decoration:none; text-align:center; border-radius:4px; font:var(--label); color:#374151 }
+aside .feature-nav a { justify-content:flex-start; text-align:left; padding:8px }
+aside .feature-nav small { font:var(--label); padding:4px 8px }
+aside .mode-tabs a[aria-current], aside .feature-nav a[aria-current] { background:white; box-shadow:0 1px 3px #0002; color:#111827 }
+aside .mode-tabs a:hover, aside .feature-nav a:hover { background:white; text-decoration:underline }
+.material-symbols-outlined, .header-cta::before { font:normal 18px/1 'Material Symbols Outlined'; letter-spacing:normal; white-space:nowrap; flex-shrink:0 }
+header .header-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:6px 12px; background:#111827; color:white; border:0; border-radius:6px; font:var(--label); cursor:pointer }
+.header-cta::before { content:'videocam' / '' }
+.header-cta.pick::before { content:'upload_file' / '' }
+.preview-badge.badge { font:500 12px/18px 'JetBrains Mono',monospace; padding:2px 8px; border:0; border-radius:999px; background:#dbeafe; color:#1e40af }
+.card-head .preview-title, .preview-title { font:var(--title) }
+aside > .sidebar-footer .avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#111827; color:white; padding:0 }
+aside > .sidebar-footer { display:flex; align-items:center; gap:8px; font:var(--title); color:#111827; padding:14px 16px; border-block:1px solid var(--edge); position:fixed; bottom:0; left:0; width:240px; max-width:100%; z-index:2; background:inherit; padding-bottom:calc(14px + env(safe-area-inset-bottom)) }
+aside:has(> .sidebar-footer) { padding-bottom:4.5rem }
+@media(max-width:850px) {
+  body:has(> aside > .sidebar-footer) { padding-bottom:calc(4.5rem + env(safe-area-inset-bottom)) }
+  aside:has(> .sidebar-footer) { padding-bottom:0 }
+  aside > .sidebar-footer { width:auto }
+  body > aside:first-child { border-right:0 }
+  aside .mode-tabs, aside .feature-nav { flex-basis:auto; margin:6px 12px }
+  aside .feature-nav { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)) }
+  aside .feature-nav small { grid-column:1/-1 }
+  aside .feature-nav a { flex-direction:column; justify-content:center; text-align:center; gap:4px }
+}

@@ -24,7 +24,7 @@ class Routes(SimpleHTTPRequestHandler):
             self.send_header('Location', '/publik?' + path.query)
             self.end_headers()
             return
-        self.path = {'/': '/publik.html', '/publik': '/publik.html', '/monitor': '/monitor.html'}.get(path.path, path.path)
+        self.path = {'/': '/monitor.html', '/publik': '/publik.html', '/monitor': '/monitor.html', '/foto': '/foto.html'}.get(path.path, path.path)
         super().do_GET()
 
 
@@ -35,7 +35,7 @@ def check(tmp, photo):
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open('wb') as out:
             subprocess.run(['git', 'show', 'HEAD:public/' + name], cwd=ROOT, stdout=out, check=True)
-    for name in ['publik.html', 'monitor.html', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
+    for name in ['publik.html', 'monitor.html', 'css/dashboard-components.css', 'css/fonts/inter.ttf', 'css/fonts/jetbrains-mono.ttf', 'css/fonts/symbols.ttf', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
         (public / name).parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / 'public' / name
         if source.exists():
@@ -53,13 +53,15 @@ def check(tmp, photo):
         browser = pw.chromium.launch(channel='chrome', args=flags)
         page = browser.new_page(viewport={'width': 320, 'height': 720})
         page.goto(origin + '/monitor')
-        assert not page.locator('body').inner_text().strip()
+        expect(page.get_by_role('heading', name='Monitor Rumah Pompa')).to_be_visible()
+        expect(page.get_by_text('Kamera belum terhubung', exact=True)).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
         page.goto(origin + '/legacy?asal=lama#report-section')
         expect(page).to_have_url(origin + '/publik?asal=lama')
         page.go_back()
         expect(page).to_have_url(origin + '/monitor')
-        page.goto(origin + '/?asal=baru#lain')
-        expect(page).to_have_url(origin + '/?asal=baru#lain')
+        page.goto(origin + '/publik?asal=baru#lain')
+        expect(page).to_have_url(origin + '/publik?asal=baru#lain')
         cam = page.get_by_role('button', name='Aktifkan kamera')
         status = page.get_by_role('status')
         assert page.locator('video').evaluate('v => v.srcObject === null')
@@ -87,7 +89,9 @@ def check(tmp, photo):
         expect(page.locator('#result')).to_be_empty()
         page.get_by_role('link', name='Monitor').click()
         expect(page).to_have_url(origin + '/monitor')
-        assert not page.locator('body').inner_text().strip()
+        expect(page.get_by_role('heading', name='Monitor Rumah Pompa')).to_be_visible()
+        expect(page.get_by_text('Kamera belum terhubung', exact=True)).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
         browser.close()
         server.shutdown()
 
