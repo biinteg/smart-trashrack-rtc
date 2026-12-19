@@ -5,7 +5,7 @@ import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-def check(photo):
+def check(photo, model=None):
     from browser_publik import Routes
     from playwright.sync_api import sync_playwright, expect
 
@@ -15,6 +15,10 @@ def check(photo):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel='chrome')
         page = browser.new_page(viewport={'width': 320, 'height': 720})
+        if model is not None:
+            candidate = Path(model).resolve(strict=True)
+            url = f'http://127.0.0.1:{server.server_port}/models/best_sampah.onnx'
+            page.route(url, lambda route: route.fulfill(path=candidate))
         response = page.goto(f'http://127.0.0.1:{server.server_port}/foto')
         assert response.ok, response.status
         run = page.get_by_role('button', name='Analisis foto')
@@ -99,4 +103,4 @@ if __name__ == '__main__':
     if sys.argv[1] == '--fixture':
         check_labels(sys.argv[2], Path(sys.argv[3]))
     else:
-        check(sys.argv[1])
+        check(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

@@ -28,7 +28,7 @@ class Routes(SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-def check(tmp, photo):
+def check(tmp, photo, model=None):
     public = tmp / 'public'
     for name in ['js/yolo-onnx.js', 'models/best_sampah.onnx']:
         dest = public / name
@@ -52,6 +52,10 @@ def check(tmp, photo):
         origin = 'http://127.0.0.1:' + str(server.server_port)
         browser = pw.chromium.launch(channel='chrome', args=flags)
         page = browser.new_page(viewport={'width': 320, 'height': 720})
+        if model is not None:
+            candidate = Path(model).resolve(strict=True)
+            url = f'http://127.0.0.1:{server.server_port}/models/best_sampah.onnx'
+            page.route(url, lambda route: route.fulfill(path=candidate))
         page.goto(origin + '/monitor')
         expect(page.get_by_role('heading', name='Monitor Rumah Pompa')).to_be_visible()
         expect(page.get_by_text('Kamera belum terhubung', exact=True)).to_be_visible()
@@ -98,4 +102,4 @@ def check(tmp, photo):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as directory:
-        check(Path(directory), sys.argv[1] if len(sys.argv) > 1 else None)
+        check(Path(directory), sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2] if len(sys.argv) > 2 else None)
