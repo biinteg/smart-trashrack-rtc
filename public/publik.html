@@ -46,7 +46,7 @@
     <main><section aria-label="Kamera Perangkat dan Deteksi Objek AI" class="grid">
       <div class="preview-card"><div class="card-head"><span class="preview-badge badge">PERANGKAT</span><h1 class="preview-title">Pratinjau Deteksi Kamera Perangkat</h1></div>
         <div class="frame" hidden><video id="device-video" muted playsinline aria-label="Gambar kamera perangkat"></video><canvas aria-hidden="true"></canvas></div>
-        <div class="idle"><img id="device-preview-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBR8ax9smiqHdsOpHk7u9OnlpruIElt_2Ywu_1XMmAEwXtDFZEhzZIpTYlm9Wx71GfYsILr3o87rqiTeHewA944CPMp8oLh7OiO38mgWPrFF4w2JOO0jcMjNPGiA71-1siHsb9fZAZb33yHLHZ594W-CXX-Jf3SW9n1rqOldqOj70Ufp28Z5awzHLJqYlLEFOPeev0ht7a4iO0EAWbaszdgwiB-GcbNghydkcA-CAMU4XS2KIO7XjEoCVkg" alt="" referrerpolicy="no-referrer"><span>Ilustrasi • Aktifkan kamera untuk melihat gambar langsung.</span></div>
+        <div class="idle"><picture><source media="(max-width:767px)" srcset="/css/mobile-publik.png"><img id="device-preview-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBR8ax9smiqHdsOpHk7u9OnlpruIElt_2Ywu_1XMmAEwXtDFZEhzZIpTYlm9Wx71GfYsILr3o87rqiTeHewA944CPMp8oLh7OiO38mgWPrFF4w2JOO0jcMjNPGiA71-1siHsb9fZAZb33yHLHZ594W-CXX-Jf3SW9n1rqOldqOj70Ufp28Z5awzHLJqYlLEFOPeev0ht7a4iO0EAWbaszdgwiB-GcbNghydkcA-CAMU4XS2KIO7XjEoCVkg" alt="" referrerpolicy="no-referrer"></picture><span>Ilustrasi • Aktifkan kamera untuk melihat gambar langsung.</span></div>
       </div>
       <aside class="rail" aria-label="Hasil Deteksi Kamera Perangkat">
         <article id="hasil" data-component-id="card-elevated"><h2>Ringkasan Deteksi AI</h2><p id="result"></p><p class="hint">Jenis sampah dan skor keyakinan muncul saat analisis berjalan.</p></article>
@@ -54,5 +54,11 @@
         <article><h2>Panduan kamera</h2><p>Arahkan kamera ke sampah. Gambar diproses di perangkat, tanpa direkam atau diunggah.</p></article>
       </aside>
     </section></main>
-  </div></body>
+  </div>
+<nav hidden aria-label="Navigasi Mobile">
+  <a href="/monitor"><span aria-hidden="true">monitoring</span>Pompa</a>
+  <a href="/publik" aria-current="page"><span aria-hidden="true">photo_camera_front</span>Kamera</a>
+  <a href="/foto"><span aria-hidden="true">upload_file</span>Upload</a>
+  <a href="/stitch_smart_trashrack_monitor/riwayat_deteksi_sampah/code.html"><span aria-hidden="true">history</span>Riwayat</a>
+</nav></body>
 </html>

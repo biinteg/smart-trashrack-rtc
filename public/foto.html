@@ -13,7 +13,7 @@ body>aside{display:flex;flex-direction:column}.brand,.sidebar-footer,nav[aria-la
 <a href="/publik"><span class="material-symbols-outlined" aria-hidden="true">photo_camera_front</span><span data-design-text-token="label-md">Kamera Perangkat</span></a>
 <a href="/foto" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span><span data-design-text-token="label-md">Upload Foto</span></a></nav>
 <div class="sidebar-footer"><span class="avatar">PB</span><span data-design-text-token="label-md">Akses Publik</span></div></aside>
-<main><header><small>Akses Publik</small><button class="header-cta primary pick">Pilih Foto Sampah</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></header><div class="tabs"><h1>Identifikasi Foto</h1><a href="#detail">Rincian &amp; Penanganan</a></div><div class="chips"><label><input type="checkbox" id="boxes" checked> Kotak deteksi</label><span>JPG, PNG, WEBP · Maks 10 MB</span><span>Model: YOLO ONNX</span></div>
+<main><header><small>Akses Publik</small><button class="header-cta primary pick">Pilih Foto Sampah</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></header><div class="tabs"><h1>Identifikasi Foto</h1><a href="#detail">Rincian &amp; Penanganan</a><a hidden href="#objek">Rincian Sampah</a></div><div class="chips"><label><input type="checkbox" id="boxes" checked> Kotak deteksi</label><span>JPG, PNG, WEBP · Maks 10 MB</span><span>Model: YOLO ONNX</span></div>
 <div class="grid" aria-label="Pratinjau Foto dan Ringkasan Identifikasi AI">
 <section><h2><span class="preview-badge badge">PRATINJAU</span><span class="preview-title" id="name">Belum ada foto</span></h2>
 <div class="frame"><span>Pilih foto untuk melihat pratinjau.</span><img id="preview" alt="Pratinjau foto pilihan" hidden><svg id="overlay" aria-hidden="true"></svg></div>
@@ -24,4 +24,10 @@ body>aside{display:flex;flex-direction:column}.brand,.sidebar-footer,nav[aria-la
 <div class="grid lower" id="detail" aria-label="Unggah Foto dan Rincian Objek Sampah">
 <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-action"><h2 data-design-text-token="title-md">Unggah Foto untuk Identifikasi</h2><p>Pilih atau seret foto dari galeri perangkat Anda untuk mendeteksi jenis sampah.</p>
 <button type="button" id="drop" class="drop pick"><span class="upload-icon material-symbols-outlined" aria-hidden="true">cloud_upload</span><strong>Klik atau seret foto ke area ini</strong><small>Mendukung JPG, PNG, WEBP (Maks. 10 MB)</small></button></article>
-<section><h2><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Rincian Identifikasi Sampah</h2><div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="table-wrap"><table><thead><tr><th scope="col">Objek</th><th scope="col">Jenis sampah</th><th scope="col">Skor</th></tr></thead><tbody></tbody></table></div><p class="pad"><small>Foto diproses di perangkat ini.</small></p></section></div></main></body></html>
+<section id="objek"><h2><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Rincian Identifikasi Sampah</h2><div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="table-wrap"><table><thead><tr><th scope="col">Objek</th><th scope="col">Jenis sampah</th><th scope="col">Skor</th></tr></thead><tbody></tbody></table></div><p class="pad"><small>Foto diproses di perangkat ini.</small></p></section></div></main>
+<nav hidden aria-label="Navigasi Mobile">
+  <a href="/monitor"><span aria-hidden="true">monitoring</span>Pompa</a>
+  <a href="/publik"><span aria-hidden="true">photo_camera_front</span>Kamera</a>
+  <a href="/foto" aria-current="page"><span aria-hidden="true">upload_file</span>Upload</a>
+  <a href="/stitch_smart_trashrack_monitor/riwayat_deteksi_sampah/code.html"><span aria-hidden="true">history</span>Riwayat</a>
+</nav></body></html>

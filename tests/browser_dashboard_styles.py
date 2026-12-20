@@ -8,7 +8,7 @@ out.mkdir(exist_ok=True, parents=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome')
     page = browser.new_page()
-    for width in (1440, 320):
+    for width in (1440, 320, 390):
         page.set_viewport_size({'width': width, 'height': 900})
         shared = {}
         for route in ('monitor', 'publik', 'foto'):
@@ -17,7 +17,16 @@ with sync_playwright() as pw:
             page.screenshot(path=out / f'{route}-{width}.png', full_page=True, timeout=60000)
             assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), route
             assert page.locator('.brand img').evaluate('e => e.naturalWidth > 0')
-            for selector in ('.brand :last-child', '.mode-tabs [aria-current]', '.feature-nav a[aria-current]', '.header-cta', '.preview-badge', '.preview-title'):
+            nav = page.locator('nav[aria-label="Navigasi Mobile"]')
+            assert nav.is_visible() == (width < 768)
+            if width < 768:
+                assert nav.locator('a').all_text_contents() == ['monitoringPompa', 'photo_camera_frontKamera', 'upload_fileUpload', 'historyRiwayat']
+                assert nav.locator('[aria-current]').get_attribute('href') == '/' + route
+                assert nav.evaluate('n => n.getBoundingClientRect().bottom === innerHeight')
+                links = ('nav[aria-label="Navigasi Mobile"] [aria-current]',)
+            else:
+                links = ('.mode-tabs [aria-current]', '.feature-nav a[aria-current]')
+            for selector in ('.brand :last-child', *links, '.header-cta', '.preview-badge', '.preview-title'):
                 el = page.locator(selector).first
                 if not el.count():
                     assert route == 'monitor' and selector in ('.header-cta', '.preview-badge', '.preview-title')

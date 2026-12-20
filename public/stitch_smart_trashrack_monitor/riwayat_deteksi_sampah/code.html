@@ -161,6 +161,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     [hidden] { display: none !important; }
   </style>
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/mobile.css" media="(max-width:767px)">
+<style>@media(max-width:767px){[data-stitch-vh]{flex-direction:column;min-height:0}aside[aria-label="Sidebar Navigasi"]{width:100%}aside nav{padding:8px}aside nav>div{flex-flow:row wrap}}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
 
@@ -183,7 +186,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Mode Switcher -->
         <div class="px-3 pt-3">
           <div class="p-0.5 rounded bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-0.5">
-            <a href="../live-monitoring/PemantauanLiveScreen.html" class="px-gutter-sm py-1.5 rounded-sm text-center text-light-on-surface-variant hover:text-light-on-surface">
+            <a href="../pemantauan_live_screen_rumah_pompa/code.html" class="px-gutter-sm py-1.5 rounded-sm text-center text-light-on-surface-variant hover:text-light-on-surface">
               <span data-design-text-token="label-md" class="font-label text-label-md">Monitor</span>
             </a>
             <a href="../deteksi_sampah_kamera_perangkat/code.html" class="px-gutter-sm py-1.5 rounded-sm text-center text-light-on-surface-variant hover:text-light-on-surface">
@@ -192,24 +195,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Shift Progress Card -->
-        <div class="px-3 pt-3">
-          <div class="p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Penanganan Shift</span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">24 dari 28</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
-              <div class="h-full bg-success rounded-full" style="width: 85%"></div>
-            </div>
-          </div>
-        </div>
-
         <!-- Sidebar Navigation -->
         <nav aria-label="Navigasi Utama" class="px-3 py-4 flex flex-col gap-5">
           <div class="flex flex-col gap-1">
             <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant px-2 mb-1">Pemantauan</span>
-            <a href="../live-monitoring/PemantauanLiveScreen.html" class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <a href="../pemantauan_live_screen_rumah_pompa/code.html" class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
               <span data-design-text-token="label-md" class="font-label text-label-md">Monitor Rumah Pompa</span>
             </a>
@@ -217,356 +207,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera_front</span>
               <span data-design-text-token="label-md" class="font-label text-label-md">Kamera Perangkat</span>
             </a>
-            <a href="../detection-history/RiwayatDeteksiSampah.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-2.5 py-2 rounded-sm bg-light-surface-container text-light-on-surface">
+            <a href="../riwayat_deteksi_sampah/code.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-2.5 py-2 rounded-sm bg-light-surface-container text-light-on-surface">
               <span class="flex items-center gap-gutter-sm">
                 <span class="material-symbols-outlined text-title-md text-light-on-surface" aria-hidden="true">history</span>
                 <span data-design-text-token="label-md" class="font-label text-label-md">Riwayat Deteksi</span>
-              </span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant tabular-nums">28</span>
-            </a>
-          </div>
-        </nav>
-      </div>
-
-      <!-- Sidebar Footer -->
-      <div class="p-3 border-t border-light-outline-variant">
-        <div class="p-2 rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center gap-gutter-sm">
-          <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm">OP</span>
-          </div>
-          <div class="flex flex-col min-w-0">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface truncate">Operator Kontrol</span>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant truncate">12 Des 2026</span>
-          </div>
+              </span></a></div></nav></div></aside>
+<main class="min-w-0 flex-1 p-gutter-lg"><header class="ops-head"><h1>Riwayat Deteksi Sampah</h1></header><section id="riwayat" class="ops-section" aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">Riwayat foto tersimpan</h2>
+        <div class="actions">
+          <button id="btnExportCSV" type="button" class="button" disabled>Unduh CSV</button>
+          <button id="btnClearLogs" type="button" class="button" disabled>Hapus riwayat foto</button>
         </div>
       </div>
-    </aside>
-
-    <!-- Main Workspace Column -->
-    <div class="flex-1 flex flex-col min-w-0 bg-light-surface">
-
-      <!-- Top Utility Bar -->
-      <header class="px-gutter-lg py-3 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest sticky top-0 z-20">
-        <div class="relative w-80 max-w-full">
-          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-          <input id="history-search" type="search" placeholder="Cari lokasi screen, jenis sampah, atau GPS..." class="w-full pl-9 pr-12 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary">
-          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">⌘K</span>
-        </div>
-
-        <div class="flex items-center gap-gutter-sm">
-          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container">
-            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm">LIVE STREAM</span>
-          </span>
-
-          <div class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest tabular-nums">
-            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">schedule</span>
-            <span id="live-clock" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">09:32:45 WIB</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Horizontal Sub-Tabs (Source Filter Tabs in Reference Underline Style) -->
-      <div class="px-gutter-lg border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest">
-        <div class="flex items-center gap-gutter-lg" role="group" aria-label="Filter sumber kamera">
-          <button type="button" data-source-filter="all" class="src-filter-btn py-3 border-b-2 border-light-primary text-light-on-surface transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">Semua Sumber</span>
-          </button>
-          <button type="button" data-source-filter="pompa" class="src-filter-btn py-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">Rumah Pompa</span>
-          </button>
-          <button type="button" data-source-filter="perangkat" class="src-filter-btn py-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">Kamera Perangkat</span>
-          </button>
-        </div>
-        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">12 Des 2026</span>
+      <p>Catatan hanya tersimpan di peramban ini. Riwayat bisa mencakup contoh buatan.</p>
+      <dl class="metric-list">
+        <div><dt>Catatan tersimpan</dt><dd id="statTotalLogs">—</dd></div>
+        <div><dt>Rata-rata area terdeteksi</dt><dd id="statAvgCoverage">—</dd></div>
+        <div><dt>Catatan dengan label Bahaya</dt><dd id="statDangerCount">—</dd></div>
+        <div><dt>Waktu analisis terakhir disimpan</dt><dd id="statLastCheck">—</dd></div>
+      </dl>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel riwayat foto, dapat digeser mendatar">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Waktu</th><th scope="col">Nama foto</th><th scope="col">Organik</th><th scope="col">Anorganik</th>
+              <th scope="col">Area terdeteksi</th><th scope="col">Label indikator</th><th scope="col">Rincian jenis</th><th scope="col">Catatan</th><th scope="col">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"><tr><td colspan="9">Belum ada riwayat foto tersimpan.</td></tr></tbody>
+        </table>
       </div>
-
-      <!-- Main Content -->
-      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
-
-        <!-- Summary Metrics Row -->
-        <section aria-label="Ringkasan Riwayat Deteksi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Total Deteksi Hari Ini</span>
-              <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">analytics</span>
-            </div>
-            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">28 Kejadian</p>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container w-fit tabular-nums">18 Rumah Pompa • 10 Perangkat</span>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Sudah Dibersihkan</span>
-              <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
-            </div>
-            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success tabular-nums">24 Kejadian</p>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container w-fit tabular-nums">85,7% tertangani</span>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Menunggu Penanganan</span>
-              <span class="material-symbols-outlined text-title-lg text-light-error" aria-hidden="true">pending_actions</span>
-            </div>
-            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-error tabular-nums">4 Kejadian</p>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container w-fit tabular-nums">2 Kritis • 2 Siaga</span>
-          </article>
-        </section>
-
-        <!-- Main Split: History Table + Selected Snapshot Inspector -->
-        <section aria-label="Tabel Riwayat dan Pratinjau Snapshot" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-
-          <!-- Left/Main: Detection History Table -->
-          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
-            <div class="px-gutter-md py-3 border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div class="flex items-center gap-gutter-xs">
-                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">language</span>
-                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Riwayat Deteksi Sampah</h2>
-                <span class="text-light-on-surface-variant" aria-hidden="true">•</span>
-                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Klik baris untuk melihat snapshot</span>
-              </div>
-            </div>
-
-            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-gutter-md py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Waktu</span></th>
-                    <th scope="col" class="px-gutter-md py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Sumber &amp; Lokasi</span></th>
-                    <th scope="col" class="px-gutter-md py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Objek Sampah</span></th>
-                    <th scope="col" class="px-gutter-md py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Tingkat</span></th>
-                    <th scope="col" class="px-gutter-md py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Status</span></th>
-                  </tr>
-                </thead>
-                <tbody id="history-table-body" class="divide-y divide-light-outline-variant">
-                  <tr data-row-id="log-1" data-source="pompa" data-search="pintu screen a1 plastik eceng gondok" class="history-row bg-light-surface-container-low cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
-                    <td class="px-gutter-md py-3 text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">09:14:22</span></td>
-                    <td class="px-gutter-md py-3 text-light-on-surface">
-                      <div class="flex flex-col">
-                        <span data-design-text-token="label-md" class="font-label text-label-md">CAM-A1 • Pintu Screen A1</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Kamera Rumah Pompa</span>
-                      </div>
-                    </td>
-                    <td class="px-gutter-md py-3 text-light-on-surface"><span data-design-text-token="body-md" class="font-body text-body-md">Plastik &amp; Eceng Gondok</span></td>
-                    <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">74%</span></td>
-                    <td class="px-gutter-md py-3"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">Menunggu Petugas</span></td>
-                  </tr>
-
-                  <tr data-row-id="log-2" data-source="perangkat" data-search="kamera perangkat botol plastik styrofoam gps -6.11502" class="history-row cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
-                    <td class="px-gutter-md py-3 text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">09:08:15</span></td>
-                    <td class="px-gutter-md py-3 text-light-on-surface">
-                      <div class="flex flex-col">
-                        <span data-design-text-token="label-md" class="font-label text-label-md">GPS: -6.11502, 106.79891</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">Kamera Perangkat Publik</span>
-                      </div>
-                    </td>
-                    <td class="px-gutter-md py-3 text-light-on-surface"><span data-design-text-token="body-md" class="font-body text-body-md">Botol Plastik &amp; Styrofoam</span></td>
-                    <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container">4 Objek</span></td>
-                    <td class="px-gutter-md py-3"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container">Siaga • Terlapor</span></td>
-                  </tr>
-
-                  <tr data-row-id="log-3" data-source="pompa" data-search="pintu screen a2 kayu ranting" class="history-row cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
-                    <td class="px-gutter-md py-3 text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">08:52:10</span></td>
-                    <td class="px-gutter-md py-3 text-light-on-surface">
-                      <div class="flex flex-col">
-                        <span data-design-text-token="label-md" class="font-label text-label-md">CAM-A2 • Pintu Screen A2</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Kamera Rumah Pompa</span>
-                      </div>
-                    </td>
-                    <td class="px-gutter-md py-3 text-light-on-surface"><span data-design-text-token="body-md" class="font-body text-body-md">Kayu &amp; Ranting</span></td>
-                    <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container">52%</span></td>
-                    <td class="px-gutter-md py-3"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container">Dalam Pemantauan</span></td>
-                  </tr>
-
-                  <tr data-row-id="log-4" data-source="perangkat" data-search="kamera perangkat kemasan plastik gps -6.11840" class="history-row cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
-                    <td class="px-gutter-md py-3 text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">08:19:44</span></td>
-                    <td class="px-gutter-md py-3 text-light-on-surface">
-                      <div class="flex flex-col">
-                        <span data-design-text-token="label-md" class="font-label text-label-md">GPS: -6.11840, 106.80112</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">Kamera Perangkat Publik</span>
-                      </div>
-                    </td>
-                    <td class="px-gutter-md py-3 text-light-on-surface"><span data-design-text-token="body-md" class="font-body text-body-md">Kemasan Plastik &amp; Daun</span></td>
-                    <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">6 Objek</span></td>
-                    <td class="px-gutter-md py-3"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container">Dibersihkan</span></td>
-                  </tr>
-
-                  <tr data-row-id="log-5" data-source="pompa" data-search="pintu screen b2 dedaunan plastik" class="history-row cursor-pointer hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
-                    <td class="px-gutter-md py-3 text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">06:18:04</span></td>
-                    <td class="px-gutter-md py-3 text-light-on-surface">
-                      <div class="flex flex-col">
-                        <span data-design-text-token="label-md" class="font-label text-label-md">CAM-B2 • Pintu Screen B2</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Kamera Rumah Pompa</span>
-                      </div>
-                    </td>
-                    <td class="px-gutter-md py-3 text-light-on-surface"><span data-design-text-token="body-md" class="font-body text-body-md">Dedaunan &amp; Plastik</span></td>
-                    <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container">18%</span></td>
-                    <td class="px-gutter-md py-3"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container">Dibersihkan</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Right Column: Selected Snapshot Detail Inspector -->
-          <aside aria-label="Detail Snapshot Deteksi" class="lg:col-span-4 flex flex-col gap-gutter-md">
-            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
-              <header class="flex items-center justify-between gap-gutter-sm">
-                <h3 id="detail-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">CAM-A1 • Pintu Screen A1</h3>
-                <span id="detail-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container">KRITIS 74%</span>
-              </header>
-
-              <div class="w-full aspect-video rounded overflow-hidden border border-light-outline-variant bg-light-inverse-surface">
-                <img id="detail-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCOXr7_m0DTCsKtaoHRP5vSjw6SHqaGlrlNvAo0i77xUG9Hzz2kDXbxMawk04PMwUTo-ssRPIBTJ2esB7dvvUMSheqhy4120b6uGcC0vPrerzzW88e3ppVfeimMRdmfIB1DqEW9D70Oru1AM7po00W7rv1yTNVtmUAUbFn4XQGxYQv8FSpZYBUExFrSTw14l-OtrRKCYjKXeyJf4My-zbPV6Zc3EdPXORjHMu1yj1ZWtqfx4B9b6XgQ" alt="Snapshot hasil deteksi sampah" class="w-full h-full object-cover">
-              </div>
-
-              <div class="flex flex-col gap-gutter-xs">
-                <span id="detail-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">09:14:22 WIB • Kamera Rumah Pompa</span>
-                <p id="detail-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Terdeteksi tumpukan plastik (94%), eceng gondok (89%), dan ranting kayu (82%) di sisi kiri-tengah bar screen.</p>
-              </div>
-
-              <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-                <span id="detail-status" data-design-text-token="label-md" class="font-label text-label-md text-light-error">Menunggu Petugas</span>
-                <button id="detail-mark-done-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
-                  <span data-design-text-token="label-md" class="font-label text-label-md">Tandai Selesai</span>
-                </button>
-              </footer>
-            </article>
-          </aside>
-
-        </section>
-
-      </main>
-    </div>
-  </div>
-
-  <script data-stitch-original-script="aafb26f70c3606f3===../../images/cam_screen_a1.jpg|||ce0aaefa95424162===../../images/cam_device_trash.jpg|||aafb26f70c3606f3===../../images/cam_screen_a1.jpg|||ce0aaefa95424162===../../images/cam_device_trash.jpg|||ecf123df95f64c29===../../images/cam_screen_b2.jpg">
-    (function () {
-      var detailsMap = {
-        'log-1': {
-          title: 'CAM-A1 • Pintu Screen A1',
-          badge: 'KRITIS 74%',
-          badgeClass: 'font-label text-label-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container',
-          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCOXr7_m0DTCsKtaoHRP5vSjw6SHqaGlrlNvAo0i77xUG9Hzz2kDXbxMawk04PMwUTo-ssRPIBTJ2esB7dvvUMSheqhy4120b6uGcC0vPrerzzW88e3ppVfeimMRdmfIB1DqEW9D70Oru1AM7po00W7rv1yTNVtmUAUbFn4XQGxYQv8FSpZYBUExFrSTw14l-OtrRKCYjKXeyJf4My-zbPV6Zc3EdPXORjHMu1yj1ZWtqfx4B9b6XgQ',
-          meta: '09:14:22 WIB • Kamera Rumah Pompa',
-          desc: 'Terdeteksi tumpukan plastik (94%), eceng gondok (89%), dan ranting kayu (82%) di sisi kiri-tengah bar screen.',
-          status: 'Menunggu Petugas',
-          statusClass: 'font-label text-label-md text-light-error'
-        },
-        'log-2': {
-          title: 'Laporan Kamera Perangkat',
-          badge: '4 OBJEK',
-          badgeClass: 'font-label text-label-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container',
-          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDPdF8Pb1O8ql6KhbK2mS51Bg2hkfUzMl7A5VHSWMXBWqXD7-6nwxbMiOaljDaqk-mrpzYlvQIsAzOqIEQfHTGIAKJ-dw1rQM8_jn_BpJ1wW0hQJeX2AUOryJx5b1bzpHO9ptwWmcW4vLZwh1lc2TAxYLtXJ7tOLRf8EvHYlLiSyg0Brw4_IQkaumpiQ-J1POExNTQmk5Eb4dq0FEauzMVkZXn58Q42cpRgMek0Isj0W35sv7FNJZzj-e7M',
-          meta: '09:08:15 WIB • GPS -6.11502, 106.79891',
-          desc: 'Deteksi dari kamera perangkat publik: botol plastik PET (96%), kemasan plastik (91%), styrofoam (87%), dan dedaunan (79%).',
-          status: 'Siaga • Terlapor',
-          statusClass: 'font-label text-label-md text-warning'
-        },
-        'log-3': {
-          title: 'CAM-A2 • Pintu Screen A2',
-          badge: 'SIAGA 52%',
-          badgeClass: 'font-label text-label-sm px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container',
-          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCOXr7_m0DTCsKtaoHRP5vSjw6SHqaGlrlNvAo0i77xUG9Hzz2kDXbxMawk04PMwUTo-ssRPIBTJ2esB7dvvUMSheqhy4120b6uGcC0vPrerzzW88e3ppVfeimMRdmfIB1DqEW9D70Oru1AM7po00W7rv1yTNVtmUAUbFn4XQGxYQv8FSpZYBUExFrSTw14l-OtrRKCYjKXeyJf4My-zbPV6Zc3EdPXORjHMu1yj1ZWtqfx4B9b6XgQ',
-          meta: '08:52:10 WIB • Kamera Rumah Pompa',
-          desc: 'Ranting kayu dan plastik mulai tertahan di sisi kanan kisi screen. Debit air masih terjaga.',
-          status: 'Dalam Pemantauan',
-          statusClass: 'font-label text-label-md text-warning'
-        },
-        'log-4': {
-          title: 'Laporan Kamera Perangkat',
-          badge: 'SELESAI',
-          badgeClass: 'font-label text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container',
-          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDPdF8Pb1O8ql6KhbK2mS51Bg2hkfUzMl7A5VHSWMXBWqXD7-6nwxbMiOaljDaqk-mrpzYlvQIsAzOqIEQfHTGIAKJ-dw1rQM8_jn_BpJ1wW0hQJeX2AUOryJx5b1bzpHO9ptwWmcW4vLZwh1lc2TAxYLtXJ7tOLRf8EvHYlLiSyg0Brw4_IQkaumpiQ-J1POExNTQmk5Eb4dq0FEauzMVkZXn58Q42cpRgMek0Isj0W35sv7FNJZzj-e7M',
-          meta: '08:19:44 WIB • GPS -6.11840, 106.80112',
-          desc: 'Penumpukan kemasan plastik dan daun di saluran penghubung sudah diangkut oleh petugas lapangan.',
-          status: 'Dibersihkan',
-          statusClass: 'font-label text-label-md text-success'
-        },
-        'log-5': {
-          title: 'CAM-B2 • Pintu Screen B2',
-          badge: 'NORMAL 18%',
-          badgeClass: 'font-label text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container',
-          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBvjvBFsVuWauGUwmLEC4uD7BPXhIGypqe78e_c_iUgeDLd0KDSfwSvKq61-7bJFt7eL_dutlrpOTNuNnB_1TYjxThy7zPpBarrfnW9peiTa-oEw61aPCKKm2vHTJjkPVlLYnoWnbwOknp9HTk8f7iH2ZOv-8kuwyGSmiAvYbHcxj1uCHiwpnaafKYRmG6JW8bRJep3TO-JMiXg3kiPGKxfUa0YdJWo2k-BFRyPf17q0jyatw5tfRo',
-          meta: '06:18:04 WIB • Kamera Rumah Pompa',
-          desc: 'Screen Selatan dalam kondisi bersih setelah pembersihan rutin shift subuh.',
-          status: 'Dibersihkan',
-          statusClass: 'font-label text-label-md text-success'
-        }
-      };
-
-      var rows = document.querySelectorAll('.history-row');
-      var detailTitle = document.getElementById('detail-title');
-      var detailBadge = document.getElementById('detail-badge');
-      var detailImg = document.getElementById('detail-img');
-      var detailMeta = document.getElementById('detail-meta');
-      var detailDesc = document.getElementById('detail-desc');
-      var detailStatus = document.getElementById('detail-status');
-      var markDoneBtn = document.getElementById('detail-mark-done-btn');
-
-      rows.forEach(function (row) {
-        row.addEventListener('click', function () {
-          var id = row.getAttribute('data-row-id');
-          var item = detailsMap[id];
-          if (!item) return;
-
-          rows.forEach(function (r) {
-            r.classList.remove('bg-light-surface-container-low');
-          });
-          row.classList.add('bg-light-surface-container-low');
-
-          detailTitle.textContent = item.title;
-          detailBadge.textContent = item.badge;
-          detailBadge.className = item.badgeClass;
-          detailImg.src = item.img;
-          detailMeta.textContent = item.meta;
-          detailDesc.textContent = item.desc;
-          detailStatus.textContent = item.status;
-          detailStatus.className = item.statusClass;
-        });
-      });
-
-      markDoneBtn.addEventListener('click', function () {
-        detailStatus.textContent = 'Dibersihkan';
-        detailStatus.className = 'font-label text-label-md text-success';
-        detailBadge.textContent = 'SELESAI';
-        detailBadge.className = 'font-label text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container';
-      });
-
-      var activeSource = 'all';
-      var searchInput = document.getElementById('history-search');
-      var srcBtns = document.querySelectorAll('.src-filter-btn');
-
-      function applyFilters() {
-        var q = (searchInput.value || '').toLowerCase().trim();
-        rows.forEach(function (row) {
-          var src = row.getAttribute('data-source');
-          var hay = (row.getAttribute('data-search') || '').toLowerCase();
-          var matchSrc = (activeSource === 'all' || src === activeSource);
-          var matchSearch = (!q || hay.indexOf(q) !== -1);
-          row.hidden = !(matchSrc && matchSearch);
-        });
-      }
-
-      srcBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeSource = btn.getAttribute('data-source-filter');
-          srcBtns.forEach(function (b) {
-            if (b.getAttribute('data-source-filter') === activeSource) {
-              b.className = 'src-filter-btn py-3 border-b-2 border-light-primary text-light-on-surface transition-colors duration-state-change ease-state-change';
-            } else {
-              b.className = 'src-filter-btn py-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change';
-            }
-          });
-          applyFilters();
-        });
-      });
-
-      searchInput.addEventListener('input', applyFilters);
-    })();
-  </script>
-
-
+    </section>
+  </main></div>
+<nav hidden aria-label="Navigasi Mobile">
+  <a href="/monitor"><span aria-hidden="true">monitoring</span>Pompa</a>
+  <a href="/publik"><span aria-hidden="true">photo_camera_front</span>Kamera</a>
+  <a href="/foto"><span aria-hidden="true">upload_file</span>Upload</a>
+  <a href="/stitch_smart_trashrack_monitor/riwayat_deteksi_sampah/code.html" aria-current="page"><span aria-hidden="true">history</span>Riwayat</a>
+</nav>
+<script defer src="../../js/app.js"></script>
 </body></html>

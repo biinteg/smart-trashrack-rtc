@@ -1,0 +1,104 @@
+/* Shell ekspor mobile: bilah atas, kartu 16:9 dan empat tujuan tetap. */
+@font-face { font-family:MobileIcons; src:url(fonts/symbols.ttf); font-display:block }
+:root {
+  --compact:600 11px/14px Inter,sans-serif;
+  --mono:500 11px/16px 'JetBrains Mono',monospace;
+  --line:1px solid #e5e7eb;
+  scroll-padding-block:58px calc(60px + env(safe-area-inset-bottom));
+}
+body { background:white; font:13px/18px Inter,sans-serif; color:#111827; padding-bottom:calc(60px + env(safe-area-inset-bottom)) }
+body > nav[aria-label="Navigasi Mobile"] {
+  display:grid !important; grid-template-columns:repeat(4,1fr); position:fixed; inset:auto 0 0; z-index:30;
+  margin:0; padding:0 0 env(safe-area-inset-bottom); border-radius:0; border-top:var(--line); background:white;
+}
+body > nav[hidden] a {
+  display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0; background:white;
+  font:var(--compact); text-decoration:none; letter-spacing:.1px; color:#626977; box-shadow:none; border-radius:0;
+}
+body > nav[hidden] a[aria-current] { color:#111827 }
+body > nav[hidden] span { font:16px/16px MobileIcons; font-feature-settings:'liga' }
+body > aside:first-child, [data-stitch-vh] > aside { position:sticky; top:0; z-index:20; background:white; border:0 }
+body > aside > :not(.brand), [data-stitch-vh] aside > div > :not(:first-child),
+.workspace header strong, main header small, .tabs, .section-tabs strong, .chips span:last-child { display:none }
+body aside .brand, [data-stitch-vh] aside > div > div:first-child { min-height:49px; padding:10px 16px; border-bottom:var(--line); gap:8px; font:600 14px/20px Inter,sans-serif }
+body aside .brand img { width:28px; height:28px; border:var(--line) }
+body > aside:first-child { flex-wrap:nowrap; min-width:0 }
+body:has(.header-cta) .brand { padding-right:151px; min-width:0 }
+body aside .brand img { flex-shrink:0 }
+.brand > :last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.workspace header, main > header:not(.ops-head) { position:fixed; right:16px; top:0; z-index:21; min-height:49px; padding:0; border:0; background:none }
+body header .header-cta, main > header .badge { gap:4px; min-height:28px; padding:6px 10px; font:var(--compact); border-radius:6px }
+body header .header-cta::before { font-size:14px }
+main > header .badge { background:#f3f4f6; color:#4b5563; border:0; border-radius:20px; min-height:0 }
+main > header h1 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.monitor-links, .bar, .chips, .section-tabs { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:10px 16px; border-bottom:var(--line); font:var(--compact) }
+.bar { padding-block:0; font:var(--label) }
+.monitor-links a, .bar a, .section-tabs a, .chips label { display:flex; align-items:center; gap:4px; border:var(--line); border-radius:6px; padding:5px 8px; text-decoration:none; color:#111827 }
+.chips span, .section-tabs::after { color:#626977; font:var(--mono); padding:0; background:none }
+.section-tabs::after { content:'Akses Publik' }
+.filter-bar { display:none }
+main:has(#preview) .tabs { display:flex; padding:0; border:0; order:1 }
+.tabs h1 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.tabs a { display:none }
+.tabs a[hidden] { display:block; font:var(--label); text-decoration:underline }
+main:has(#preview) .grid.lower > section { order:2 }
+.layout, main .grid { padding:16px; gap:16px; grid-template-columns:minmax(0,1fr) }
+.zone, .pair { gap:16px }
+.zone h2, main .grid h2 { font:600 14px/20px Inter,sans-serif }
+.card-head, #kamera h2, main .grid > section h2 { padding:10px 12px; gap:4px; flex-wrap:nowrap; border-bottom:var(--line) }
+body .preview-badge.badge, #kamera h2::before { font:var(--mono); padding:2px 8px; background:#dbeafe; color:#1e40af; border-radius:99px }
+#kamera h2::before { content:'OFFLINE'; margin-right:4px }
+#kamera .screen { min-height:0; background:linear-gradient(#11182744,#111827aa),url(mobile-monitor.png) center/cover; align-content:end }
+.screen strong::before, .frame:has(#preview[hidden]) > span::before { content:'Ilustrasi • ' }
+.screen strong, .screen p, .idle span, .frame > span { padding:4px 8px; background:#111827e6; color:white; font:var(--compact) }
+.idle img { opacity:1 }
+.idle, .frame:has(#preview[hidden]) { place-items:start; padding:10px }
+.frame:has(#preview[hidden]) { background:url(mobile-foto.png) center/cover }
+@media(max-width:360px) {
+  body aside .brand { font-size:11px }
+  body:has(.header-cta) .brand { padding-inline:8px 132px; gap:4px }
+  body header .header-cta { padding-inline:6px }
+  .workspace header, main > header:not(.ops-head) { right:8px }
+  .chips span { font-size:10px }
+}
+.ops-section table, #logsTableBody, #logsTableBody tr { display:block; min-width:0; width:100% }
+.ops-section thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+#logsTableBody tr + tr { margin-top:12px; padding-top:12px; border-top:var(--line) }
+#logsTableBody td { display:block; padding:5px 0; white-space:normal; overflow-wrap:anywhere; border:0; color:#374151; font:12px/18px Inter,sans-serif }
+#logsTableBody td:not([colspan])::before { display:inline-block; width:42%; color:#626977; font:var(--compact) }
+#logsTableBody td:first-child:not([colspan])::before { content:'Waktu' }
+#logsTableBody td:nth-child(2)::before { content:'Nama foto' }
+#logsTableBody td:nth-child(3)::before { content:'Organik' }
+#logsTableBody td:nth-child(4)::before { content:'Anorganik' }
+#logsTableBody td:nth-child(5)::before { content:'Area terdeteksi' }
+#logsTableBody td:nth-child(6)::before { content:'Label indikator' }
+#logsTableBody td:nth-child(7)::before { content:'Rincian jenis' }
+#logsTableBody td:nth-child(8)::before { content:'Catatan' }
+.rail { min-width:0; overflow-wrap:anywhere }
+.rail article, .pair dl { padding:16px }
+.rail h2 { border:0; padding:0 }
+.rail p, .rail small, .empty { color:#545d6d; font-size:13px; line-height:18px }
+#count:not(:empty), #result:not(:empty) { font:600 16px/24px Inter,sans-serif; color:#111827 }
+main:has(#preview) { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:0 16px 16px }
+main:has(#preview) .grid { display:contents }
+.chips { margin-inline:-16px }
+.card-action { padding:0; border:0; grid-row:3 }
+.card-action h2, .card-action p, .actions .pick { display:none }
+#drop { padding:16px; gap:4px; font:var(--label); border-width:1px }
+#drop small { font:var(--compact) }
+#drop .upload-icon { font-size:22px; width:32px; height:32px; color:#2563eb }
+#name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+section .actions { padding:8px 12px }
+section .actions button { font:var(--label) }
+#run { background:#111827; color:white }
+[data-stitch-vh] main { padding:16px }
+.ops-head { margin-bottom:12px }
+.ops-head h1, .ops-section h2 { font:600 14px/20px Inter,sans-serif }
+#riwayat.ops-section { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:0; margin:0; border:none }
+.ops-section .metric-list { grid-row:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0 }
+.metric-list > div { padding:12px; background:white; border-radius:10px }
+.metric-list dt { font:var(--compact) }
+.metric-list dd { font:600 16px/24px Inter,sans-serif }
+.ops-section .section-head, .ops-section .table-scroll { margin:0; border:var(--line); border-radius:10px; padding:12px }
+.ops-section .actions { display:flex; flex-wrap:wrap; padding:0; gap:8px }
+.ops-section .actions button { font:var(--compact); padding:8px }

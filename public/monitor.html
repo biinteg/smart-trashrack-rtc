@@ -13,6 +13,7 @@ body{color:#111827;background:white}main{min-width:0}.layout{display:grid;grid-t
 <div class="feature-nav links"><small>Pemantauan</small><a href="#kamera" aria-current="location"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span>Monitor Rumah Pompa</a><a href="/publik"><span class="material-symbols-outlined" aria-hidden="true">photo_camera_front</span>Kamera Perangkat</a><a href="#riwayat"><span class="material-symbols-outlined" aria-hidden="true">history</span>Riwayat Deteksi</a><small>Sensor &amp; Peringatan</small><a href="#peringatan"><span class="material-symbols-outlined" aria-hidden="true">notifications</span>Peringatan Aktif</a></div>
 <div class="sidebar-footer"><span class="avatar">PB</span><span data-design-text-token="label-md">Akses Publik</span></div></aside>
 <main><header><h1>Monitor Rumah Pompa</h1><span class="badge">PROTOTIPE</span></header><div class="bar"><strong>Screen Utama</strong> <a style="display:inline-block" href="/foto">Identifikasi lewat foto</a></div>
+<div class="monitor-links" hidden><a href="#peringatan">Peringatan Aktif</a><a href="#riwayat">Log Rumah Pompa</a></div>
 <div class="layout">
   <section aria-label="Siaran Langsung Kamera Sensor" class="zone">
     <article id="kamera"><h2 id="cam-title-label">Pintu Screen Utama</h2><div class="screen"><strong>Kamera belum terhubung</strong><p>Siaran kamera rumah pompa belum tersedia.</p></div></article>
@@ -27,5 +28,11 @@ body{color:#111827;background:white}main{min-width:0}.layout{display:grid;grid-t
     <article id="riwayat"><h2>Log Riwayat Deteksi</h2><div class="table-wrap"><table aria-label="Log Riwayat Deteksi"><thead><tr><th scope="col">Waktu</th><th scope="col">Screen &amp; Jenis Sampah</th><th scope="col">Sumbatan</th><th scope="col">Status</th></tr></thead>
       <tbody id="log-table-body"><tr><td colspan="4">Belum ada catatan dari kamera rumah pompa.</td></tr></tbody></table></div></article>
   </section>
-</div></main></body>
+</div></main>
+<nav hidden aria-label="Navigasi Mobile">
+  <a href="/monitor" aria-current="page"><span aria-hidden="true">monitoring</span>Pompa</a>
+  <a href="/publik"><span aria-hidden="true">photo_camera_front</span>Kamera</a>
+  <a href="/foto"><span aria-hidden="true">upload_file</span>Upload</a>
+  <a href="/stitch_smart_trashrack_monitor/riwayat_deteksi_sampah/code.html"><span aria-hidden="true">history</span>Riwayat</a>
+</nav></body>
 </html>

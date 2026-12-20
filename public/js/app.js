@@ -65,7 +65,7 @@ const statLastCheck = document.getElementById("statLastCheck");
 document.addEventListener("DOMContentLoaded", () => {
   setupEventListeners();
   loadLogs();
-  aiModelStatus.textContent = "Model AI dimuat saat gambar dipilih";
+  if (aiModelStatus) aiModelStatus.textContent = "Deteksi belum dimulai.";
 });
 
 function loadScript(src) {
@@ -119,33 +119,34 @@ function updateModelBadge(state) {
 }
 
 function setupEventListeners() {
-  dropZone.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", handleFileSelect);
+  if (document.getElementById("btnCamera")) window.addEventListener("pagehide", stopCamera);
+  dropZone?.addEventListener("click", () => fileInput.click());
+  fileInput?.addEventListener("change", handleFileSelect);
 
-  dropZone.addEventListener("dragover", (e) => {
+  dropZone?.addEventListener("dragover", (e) => {
     e.preventDefault();
-    dropZone.classList.add("border-[#3366FF]", "bg-[#F0F5FF]");
+    dropZone.classList.add("dragging");
   });
 
-  dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("border-[#3366FF]", "bg-[#F0F5FF]");
+  dropZone?.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragging");
   });
 
-  dropZone.addEventListener("drop", (e) => {
+  dropZone?.addEventListener("drop", (e) => {
     e.preventDefault();
-    dropZone.classList.remove("border-[#3366FF]", "bg-[#F0F5FF]");
+    dropZone.classList.remove("dragging");
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleImage(e.dataTransfer.files[0]);
     }
   });
 
-  btnSample.addEventListener("click", generateSyntheticSample);
-  document.getElementById("btnCamera").addEventListener("click", toggleCamera);
-  btnAnalyze.addEventListener("click", runAnalysis);
-  btnSaveLog.addEventListener("click", saveCurrentLog);
-  btnExportCSV.addEventListener("click", exportCSV);
+  btnSample?.addEventListener("click", generateSyntheticSample);
+  document.getElementById("btnCamera")?.addEventListener("click", toggleCamera);
+  btnAnalyze?.addEventListener("click", runAnalysis);
+  btnSaveLog?.addEventListener("click", saveCurrentLog);
+  btnExportCSV?.addEventListener("click", exportCSV);
 
-  btnClearLogs.addEventListener("click", () => {
+  btnClearLogs?.addEventListener("click", () => {
     if (confirm("Apakah Anda yakin ingin menghapus seluruh riwayat data log?")) {
       localStorage.removeItem(STORAGE_KEY);
       loadLogs();
@@ -910,60 +911,46 @@ function getStoredLogs() {
 }
 
 function loadLogs() {
+  if (!logsTableBody) return;
   const logs = getStoredLogs();
   updateSummaryStats(logs);
+  btnExportCSV.disabled = btnClearLogs.disabled = logs.length === 0;
 
   if (logs.length === 0) {
     logsTableBody.innerHTML = `
       <tr>
         <td colspan="9" class="py-8 text-center text-slate-400">
-          Belum ada data pengujian tersimpan. Lakukan deteksi citra di atas untuk menambahkan data.
+          Belum ada riwayat foto. Analisis foto lalu pilih Simpan ke riwayat foto.
         </td>
       </tr>
     `;
     return;
   }
 
-  logsTableBody.innerHTML = logs.map((log) => {
-    let badgeClass = "bg-[#DFF8D3] text-[#1D7A22] border-[#46C81E]/30";
-    if (log.status === "WASPADA") badgeClass = "bg-[#FFF0C2] text-[#92400E] border-[#F59E0B]/30";
-    if (log.status === "BAHAYA") badgeClass = "bg-[#FDE1D7] text-[#B91C1C] border-[#EF4444]/30";
-
-    const classPills = log.classCounts ? Object.entries(log.classCounts)
-      .filter(([_, v]) => v > 0)
-      .map(([k, v]) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium mr-1">${k}:${v}</span>`)
-      .join("") : "-";
-
-    return `
-      <tr class="hover:bg-slate-50/80 transition">
-        <td class="py-3 px-4 font-mono text-slate-500 text-xs">${log.timestamp}</td>
-        <td class="py-3 px-4 font-semibold text-slate-800 truncate max-w-[130px]">${log.filename}</td>
-        <td class="py-3 px-4 text-[#1D7A22] font-semibold">${log.organicPct}% <span class="text-[10px] text-slate-400">(${log.organicCount})</span></td>
-        <td class="py-3 px-4 text-[#B91C1C] font-semibold">${log.inorganicPct}% <span class="text-[10px] text-slate-400">(${log.inorganicCount})</span></td>
-        <td class="py-3 px-4 font-extrabold text-slate-900">${log.totalPct}%</td>
-        <td class="py-3 px-4">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">
-            ${log.status}
-          </span>
-        </td>
-        <td class="py-3 px-4 max-w-[200px] truncate">${classPills}</td>
-        <td class="py-3 px-4 text-slate-500 text-xs max-w-[140px] truncate">${log.note || "-"}</td>
-        <td class="py-3 px-4 text-center">
-          <button onclick="deleteLogItem(${log.id})" class="p-1.5 rounded-lg hover:bg-[#FDE1D7] text-[#B91C1C] transition inline-flex items-center justify-center" title="Hapus Log">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join("");
+  logsTableBody.replaceChildren();
+  for (const log of logs) {
+    const row = logsTableBody.insertRow();
+    const classes = Object.entries(log.classCounts || {}).filter(([, count]) => count > 0)
+      .map(([id, count]) => `${PROPOSAL_CLASSES.find(cls => cls.id === id)?.label || id}: ${count}`).join(", ");
+    const photo = log.photoSource ? `${log.filename} · ${log.photoSource}` : log.filename;
+    for (const value of [log.timestamp, photo, `${log.organicPct}% (${log.organicCount})`,
+      `${log.inorganicPct}% (${log.inorganicCount})`, `${log.totalPct}%`, log.status, classes || "—", log.note || "—"]) {
+      row.insertCell().textContent = value;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button";
+    button.textContent = "Hapus";
+    button.setAttribute("aria-label", `Hapus catatan foto ${log.filename}, ${log.timestamp}`);
+    button.addEventListener("click", () => {
+      if (!confirm("Hapus catatan foto ini?")) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getStoredLogs().filter(item => item.id !== log.id)));
+      loadLogs();
+      logsTableBody.closest(".table-scroll").focus();
+    });
+    row.insertCell().appendChild(button);
+  }
 }
-
-window.deleteLogItem = function(id) {
-  let logs = getStoredLogs();
-  logs = logs.filter(item => item.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-  loadLogs();
-};
 
 function updateSummaryStats(logs) {
   statTotalLogs.textContent = `${logs.length} kali`;
@@ -974,7 +961,7 @@ function updateSummaryStats(logs) {
     statDangerCount.textContent = `${dangerCount} kali`;
     statLastCheck.textContent = logs[0].timestamp;
   } else {
-    statAvgCoverage.textContent = "0%";
+    statAvgCoverage.textContent = "—";
     statDangerCount.textContent = "0 kali";
     statLastCheck.textContent = "-";
   }
@@ -991,20 +978,25 @@ function exportCSV() {
     "Waktu", "Nama Citra", "Organik (%)", "Jumlah Organik", "Anorganik (%)", "Jumlah Anorganik", 
     "Total Tutupan (%)", "Status", "botol_plastik", "kantong_plastik", "styrofoam", 
     "kaleng_logam", "sampah_organik", "kemasan_sachet",
-    "gelas_plastik", "kaca", "kertas_kardus", "wadah_makanan", "Catatan"
+    "gelas_plastik", "kaca", "kertas_kardus", "wadah_makanan", "Catatan", "Sumber Foto"
   ];
 
+  const csvText = value => {
+    const text = String(value ?? "");
+    const prefix = /^[\s]*[=+@-]|^[\t\r\n]/.test(text) ? "'" : "";
+    return `"${prefix}${text.replaceAll('"', '""')}"`;
+  };
   const rows = logs.map(l => {
     const cc = l.classCounts || {};
     return [
-      `"${l.timestamp}"`,
-      `"${l.filename}"`,
+      csvText(l.timestamp),
+      csvText(l.filename),
       l.organicPct,
       l.organicCount,
       l.inorganicPct,
       l.inorganicCount,
       l.totalPct,
-      `"${l.status}"`,
+      csvText(l.status),
       cc["botol_plastik"] || 0,
       cc["kantong_plastik"] || 0,
       cc["styrofoam"] || 0,
@@ -1015,12 +1007,13 @@ function exportCSV() {
       cc["kaca"] || 0,
       cc["kertas_kardus"] || 0,
       cc["wadah_makanan"] || 0,
-      `"${l.note || ''}"`
+      csvText(l.note),
+      csvText(l.photoSource)
     ];
   });
 
-  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-  const encodedUri = encodeURI(csvContent);
+  const csvContent = [headers.join(","), ...rows.map(e => e.join(","))].join("\r\n");
+  const encodedUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csvContent);
   const link = document.createElement("a");
   link.setAttribute("href", encodedUri);
   link.setAttribute("download", `riwayat_trashrack_proposal_${Date.now()}.csv`);

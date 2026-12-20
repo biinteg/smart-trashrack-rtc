@@ -35,7 +35,7 @@ def check(tmp, photo, model=None):
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open('wb') as out:
             subprocess.run(['git', 'show', 'HEAD:public/' + name], cwd=ROOT, stdout=out, check=True)
-    for name in ['publik.html', 'monitor.html', 'css/dashboard-components.css', 'css/fonts/inter.ttf', 'css/fonts/jetbrains-mono.ttf', 'css/fonts/symbols.ttf', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
+    for name in ['publik.html', 'monitor.html', 'css/dashboard-components.css', 'css/mobile.css', 'css/mobile-monitor.png', 'css/mobile-publik.png', 'css/fonts/inter.ttf', 'css/fonts/jetbrains-mono.ttf', 'css/fonts/symbols.ttf', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
         (public / name).parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / 'public' / name
         if source.exists():
@@ -91,7 +91,7 @@ def check(tmp, photo, model=None):
         page.get_by_role('button', name='Hentikan kamera').click()
         assert track.evaluate('t => t.readyState') == 'ended'
         expect(page.locator('#result')).to_be_empty()
-        page.get_by_role('link', name='Monitor').click()
+        page.get_by_role('link', name='Pompa').click()
         expect(page).to_have_url(origin + '/monitor')
         expect(page.get_by_role('heading', name='Monitor Rumah Pompa')).to_be_visible()
         expect(page.get_by_text('Kamera belum terhubung', exact=True)).to_be_visible()
