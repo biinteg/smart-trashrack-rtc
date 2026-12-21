@@ -22,14 +22,39 @@ function stop(message) {
   button.textContent = 'Aktifkan kamera';
 }
 
-function draw(predictions) {
+function draw(detections, current, now) {
+  const predictions = detections.filter(({ class: id, score }) =>
+    (id !== 'botol_plastik' || score >= 0.40) && (id !== 'kaca' || score >= 0.30));
+  const previous = now - current.lastFrame <= 500 ? current.tracks : [];
+  current.lastFrame = now;
+  const pairs = [];
+  predictions.forEach(({ bbox }, i) => {
+    previous.forEach(track => {
+      const iou = YoloOnnx.boxIou(bbox, track.bbox);
+      if (iou >= 0.4) pairs.push({ i, track, iou });
+    });
+  });
+  const matches = new Map(), used = new Set();
+  for (const { i, track } of pairs.sort((a, b) => b.iou - a.iou)) {
+    if (matches.has(i) || used.has(track)) continue;
+    matches.set(i, track);
+    used.add(track);
+  }
+  // Dua suara sebelumnya harus sama untuk mengalahkan prediksi terbaru.
+  current.tracks = predictions.map(({ bbox, class: id, score }, i) => {
+    const prior = matches.get(i);
+    const historical = prior && prior.id === prior.before && prior.id !== id;
+    const name = (historical ? prior.id : id).replaceAll('_', ' ');
+    const label = historical ? `${name} (terakhir)` : `${name} ${Math.round(score * 100)}%`;
+    if (prior) bbox = bbox.map((value, k) => (value + prior.bbox[k]) / 2);
+    return { bbox, id, before: prior?.id, label };
+  });
   const w = video.videoWidth, h = video.videoHeight;
   if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; }
   ctx.clearRect(0, 0, w, h);
   ctx.lineWidth = 3;
   ctx.font = 'bold 16px sans-serif';
-  const labels = predictions.map(({ bbox: [x, y, width, height], class: id, score }) => {
-    const label = `${id.replaceAll('_', ' ')} ${Math.round(score * 100)}%`;
+  const labels = current.tracks.map(({ bbox: [x, y, width, height], label }) => {
     ctx.strokeStyle = '#45ffbe';
     ctx.strokeRect(x, y, width, height);
     const top = Math.max(0, y - 22);
@@ -73,7 +98,7 @@ button.addEventListener('click', async () => {
       if (!document.hidden && video.readyState >= 2) {
         const predictions = await model.detect(video);
         if (current !== session) return;
-        draw(predictions);
+        draw(predictions, current, performance.now());
         statusLine.textContent = `YOLO ONNX aktif (${model.backend}).`;
       }
       await new Promise(resolve => setTimeout(resolve, 125));
