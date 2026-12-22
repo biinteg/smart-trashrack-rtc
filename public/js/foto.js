@@ -83,7 +83,7 @@ run.onclick = async () => {
   overlay.replaceChildren(); rows.replaceChildren(); $('#count').textContent = '';
   statusLine.textContent = 'Memuat YOLO ONNX…';
   try {
-    modelPromise ??= YoloOnnx.load({modelUrl:'/models/best_sampah.onnx'}).catch(error => { modelPromise = null; throw error; });
+    modelPromise ??= YoloOnnx.load({checkCanShape: true, modelUrl:'/models/best_sampah.onnx'}).catch(error => { modelPromise = null; throw error; });
     const model = await modelPromise;
     if (current !== version) return;
     statusLine.textContent = 'Menganalisis foto…';

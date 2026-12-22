@@ -30,12 +30,12 @@ class Routes(SimpleHTTPRequestHandler):
 
 def check(tmp, photo, model=None):
     public = tmp / 'public'
-    for name in ['js/yolo-onnx.js', 'models/best_sampah.onnx']:
+    for name in ['models/best_sampah.onnx']:
         dest = public / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open('wb') as out:
             subprocess.run(['git', 'show', 'HEAD:public/' + name], cwd=ROOT, stdout=out, check=True)
-    for name in ['publik.html', 'monitor.html', 'css/dashboard-components.css', 'css/mobile.css', 'css/mobile-monitor.png', 'css/mobile-publik.png', 'css/fonts/inter.ttf', 'css/fonts/jetbrains-mono.ttf', 'css/fonts/symbols.ttf', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
+    for name in ['js/yolo-onnx.js', 'publik.html', 'monitor.html', 'css/dashboard-components.css', 'css/mobile.css', 'css/mobile-monitor.png', 'css/mobile-publik.png', 'css/fonts/inter.ttf', 'css/fonts/jetbrains-mono.ttf', 'css/fonts/symbols.ttf', 'js/publik.js', 'stitch_smart_trashrack_monitor/logo_smart_trashrack/screen.jpeg']:
         (public / name).parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / 'public' / name
         if source.exists():

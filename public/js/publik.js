@@ -89,7 +89,7 @@ button.addEventListener('click', async () => {
     button.textContent = 'Hentikan kamera';
     statusLine.textContent = 'Memuat model YOLO ONNX…';
     failure = 'Model YOLO ONNX gagal dimuat. Periksa koneksi lalu coba lagi.';
-    modelPromise ??= YoloOnnx.load({ modelUrl: '/models/best_sampah.onnx' }).catch(error => {
+    modelPromise ??= YoloOnnx.load({ checkCanShape: true, modelUrl: '/models/best_sampah.onnx' }).catch(error => {
       modelPromise = null; throw error;
     });
     const model = await modelPromise;

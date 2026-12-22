@@ -39,7 +39,7 @@
   }
 
   // data: Float32Array berurutan [4+nc][N]. Mengembalikan kotak dalam koordinat gambar asli.
-  function decode(data, numAnchors, numClasses, lb, srcW, srcH, minScore, iouThr, maxDet) {
+  function decode(data, numAnchors, numClasses, lb, srcW, srcH, minScore, iouThr, maxDet, pixels) {
     const cands = [];
     for (let i = 0; i < numAnchors; i++) {
       let best = -1, bestScore = minScore;
@@ -54,9 +54,36 @@
       const x2 = Math.min(srcW, (cx + w / 2 - lb.padX) / lb.r);
       const y2 = Math.min(srcH, (cy + h / 2 - lb.padY) / lb.r);
       if (x2 - x1 < 2 || y2 - y1 < 2) continue;
-      cands.push({ bbox: [x1, y1, x2 - x1, y2 - y1], class: CLASS_NAMES[best], score: bestScore });
+      const candidate = { bbox: [x1, y1, x2 - x1, y2 - y1], class: CLASS_NAMES[best], score: bestScore };
+      if (!pixels || keepCan(candidate, lb, pixels)) cands.push(candidate);
     }
     return nms(cands, iouThr).slice(0, maxDet);
+  }
+
+  // Heuristik eksperimen: kemasan lebar bisa terbaca sebagai kaleng lemah.
+  // Pertahankan siluet memanjang, objek kecil/terpotong dan tutup dari atas.
+  function keepCan({class: label, score, bbox}, {r, padX, padY, nw, nh}, pixels) {
+    if (label !== "kaleng_logam" || score >= 0.4) return true;
+    const [x, y, w, h] = bbox.map(v => v * r);
+    if (Math.min(w, h) < 96 || Math.max(w, h) > 1.25 * Math.min(w, h) ||
+        x < 1 || y < 1 || x + w >= nw - 1 || y + h >= nh - 1) return true;
+
+    // Cari kontras tepi pada radius konsisten di sekeliling elips.
+    for (const radius of [0.4, 0.45, 0.48]) {
+      let edges = 0;
+      for (let i = 0; i < 24; i++) {
+        const angle = i * Math.PI / 12;
+        const luminance = scale => {
+          const u = Math.floor(padX + x + w * (0.5 + scale * Math.cos(angle)));
+          const v = Math.floor(padY + y + h * (0.5 + scale * Math.sin(angle)));
+          const p = 4 * (v * INPUT_SIZE + u);
+          return (pixels[p] + 2 * pixels[p + 1] + pixels[p + 2]) / 4;
+        };
+        if (Math.abs(luminance(radius - 0.02) - luminance(radius + 0.02)) >= 35) edges++;
+      }
+      if (edges >= 18) return true;
+    }
+    return false;
   }
 
   function loadScript(src) {
@@ -104,7 +131,7 @@
       for (let i = 0, p = 0; i < plane; i++, p += 4) {
         out[i] = px[p] / 255; out[plane + i] = px[p + 1] / 255; out[2 * plane + i] = px[p + 2] / 255;
       }
-      return out;
+      return {out, px};
     }
 
     async function runOnce(source, maxDet, minScore) {
@@ -112,11 +139,13 @@
       const srcH = source.videoHeight || source.naturalHeight || source.height;
       if (!srcW || !srcH) return [];
       const lb = letterboxParams(srcW, srcH);
-      const input = new ort.Tensor("float32", preprocess(source, srcW, srcH, lb), [1, 3, INPUT_SIZE, INPUT_SIZE]);
+      const {out: rgb, px} = preprocess(source, srcW, srcH, lb);
+      const input = new ort.Tensor("float32", rgb, [1, 3, INPUT_SIZE, INPUT_SIZE]);
       const res = await session.run({ [inputName]: input });
       const out = res[session.outputNames[0]];
       const [, rows, anchors] = out.dims;
-      return decode(out.data, anchors, rows - 4, lb, srcW, srcH, minScore, iouThr, maxDet);
+      return decode(out.data, anchors, rows - 4, lb, srcW, srcH, minScore, iouThr, maxDet,
+        opts.checkCanShape ? px : null);
     }
 
     return {
@@ -130,5 +159,5 @@
     };
   }
 
-  return { CLASS_NAMES, INPUT_SIZE, letterboxParams, boxIou, nms, decode, load };
+  return { CLASS_NAMES, INPUT_SIZE, letterboxParams, boxIou, nms, decode, keepCan, load };
 });
