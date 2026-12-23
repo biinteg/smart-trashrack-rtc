@@ -60,10 +60,10 @@
     return nms(cands, iouThr).slice(0, maxDet);
   }
 
-  // Heuristik eksperimen: kemasan lebar bisa terbaca sebagai kaleng lemah.
-  // Pertahankan siluet memanjang, objek kecil/terpotong dan tutup dari atas.
-  function keepCan({class: label, score, bbox}, {r, padX, padY, nw, nh}, pixels) {
-    if (label !== "kaleng_logam" || score >= 0.4) return true;
+  // Periksa semua skor. Pertahankan siluet memanjang, objek kecil/terpotong
+  // dan tutup dari atas. Penolakan tidak mengubah kelas menjadi sachet.
+  function keepCan({class: label, bbox}, {r, padX, padY, nw, nh}, pixels) {
+    if (label !== "kaleng_logam") return true;
     const [x, y, w, h] = bbox.map(v => v * r);
     if (Math.min(w, h) < 96 || Math.max(w, h) > 1.25 * Math.min(w, h) ||
         x < 1 || y < 1 || x + w >= nw - 1 || y + h >= nh - 1) return true;

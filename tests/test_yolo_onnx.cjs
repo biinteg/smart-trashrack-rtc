@@ -56,12 +56,14 @@ for (let i = 0; i < 5; i++) { many[i] = 50 + i * 100; many[5 + i] = 50; many[10 
 out = Y.decode(many, 5, NC, Y.letterboxParams(640, 640), 640, 640, 0.25, 0.5, 2);
 assert.equal(out.length, 2);
 
-// Hanya kandidat kaleng lemah, besar dan nyaris persegi tanpa bibir melingkar.
+// Skor tinggi tidak membebaskan kandidat kaleng dari pemeriksaan bentuk.
 const can = {class: "kaleng_logam", score: 0.32, bbox: [100, 100, 160, 160]};
 const pixels = new Uint8ClampedArray(640 * 640 * 4);
 const keep = changes => Y.keepCan({...can, ...changes}, sq, pixels);
 assert.equal(keep({}), false);
-assert.ok(keep({score: 0.4}));
+for (const score of [0.25, 0.4, 0.77, 1]) {
+  assert.equal(keep({score, bbox: [100, 100, 160, 188]}), false);
+}
 assert.ok(keep({class: "kemasan_sachet"}));
 for (const bbox of [[100,100,120,240], [100,100,240,120], [100,100,40,40], [0,0,160,160]]) {
   assert.ok(keep({bbox}));
@@ -69,15 +71,21 @@ for (const bbox of [[100,100,120,240], [100,100,240,120], [100,100,40,40], [0,0,
 // Kandidat persegi tidak boleh menekan kaleng memanjang sebelum NMS/maxDet.
 const pair = new Float32Array((4 + NC) * 2);
 pair.set([180, 180, 180, 180, 160, 130, 160, 208]);
-pair.set([0.36, 0.32], (4 + 3) * 2);
 const firstBox = px => Y.decode(pair, 2, NC, sq, 640, 640, 0.25, 0.5, 1, px)[0].bbox;
-assert.deepEqual(firstBox(), can.bbox);
-assert.deepEqual(firstBox(pixels), [115, 76, 130, 208]);
+for (const scores of [[0.36, 0.32], [0.77, 0.72]]) {
+  pair.set(scores, (4 + 3) * 2);
+  assert.deepEqual(firstBox(), can.bbox);
+  assert.deepEqual(firstBox(pixels), [115, 76, 130, 208]);
+}
 // Kaleng dari atas: pinggir bundar walau kotaknya persegi.
 for (let x = 100; x < 260; x++) for (let y = 100; y < 260; y++) {
   if (Math.hypot(x - 180, y - 180) < 72) pixels.fill(255, (640*y+x)*4, (640*y+x+1)*4);
 }
 assert.ok(keep({}));
+assert.ok(keep({score: 0.99}));
+for (const [width, height, bbox] of [[640, 480, [100, 20, 160, 160]], [480, 640, [20, 100, 160, 160]]]) {
+  assert.ok(Y.keepCan({...can, score: 0.77, bbox}, Y.letterboxParams(width, height), pixels));
+}
 
 assert.equal(Y.CLASS_NAMES.length, 10);
 console.log("YOLO ONNX decode/NMS/letterbox: semua pemeriksaan lulus");
